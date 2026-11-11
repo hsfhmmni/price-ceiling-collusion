@@ -1,0 +1,6 @@
+# Experiment 4: punishment tests at 4-5 ceilings, both binding and nonbinding.
+# TODO: choose the exact levels after Experiment 1 shows which ceilings are binding.
+name: punishment
+overrides: {}
+ceilings: [none]   # placeholder
+impulse_response: true

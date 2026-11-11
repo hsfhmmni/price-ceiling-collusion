@@ -1,0 +1,37 @@
+# ---------- Secrets: never commit these ----------
+kaggle.json
+.kaggle/
+access_token
+KAGGLE_API_TOKEN*
+.env
+.env.*
+*.env
+secrets/
+*secret*
+*token*
+*.pem
+*.key
+credentials*.json
+
+# ---------- Python ----------
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# ---------- Large raw results (summaries ARE committed) ----------
+results/raw/
+results/**/*.npy
+results/**/*.npz
+results/**/*.parquet
+results/**/*.pkl
+
+# ---------- Editors and operating systems ----------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

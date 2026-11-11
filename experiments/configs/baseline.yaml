@@ -1,0 +1,4 @@
+# Experiment 1: baseline replication (no ceiling). Passes if average profit gain is close to 0.85.
+name: baseline
+overrides: {}
+ceilings: [none]

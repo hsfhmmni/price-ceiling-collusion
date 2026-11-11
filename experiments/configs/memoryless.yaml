@@ -1,0 +1,6 @@
+# Experiment 3: control with memoryless agents (k = 0); same ceilings as the sweep.
+name: memoryless
+overrides:
+  agents:
+    memory_k: 0
+ceilings: from_baseline

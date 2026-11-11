@@ -1,0 +1,4 @@
+# Store text files with Unix line endings so Windows and the cloud (Kaggle, Colab, GitHub) agree.
+* text=auto eol=lf
+*.png binary
+*.jpg binary

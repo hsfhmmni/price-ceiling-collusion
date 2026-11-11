@@ -1,0 +1,43 @@
+# Baseline settings from Calvano, Calzolari, Denicolò and Pastorello (2020).
+# This is the ONLY place these numbers live. Every script reads them from here.
+# Competitive (Nash) and monopoly prices are NOT stored here: model/market.py
+# computes them from the demand settings below.
+
+market:
+  n_firms: 2               # two symmetric firms
+  marginal_cost: 1.0       # c, cost of making one unit
+  quality: 2.0             # a, product quality (same for both firms)
+  outside_quality: 0.0     # a_0, appeal of buying nothing
+  mu: 0.25                 # μ, how easily customers switch (horizontal differentiation)
+
+price_grid:
+  m: 15                    # number of price options
+  xi: 0.1                  # ξ, how far the grid extends beyond p_N and p_M
+
+agents:
+  memory_k: 1              # rounds of memory; state = both prices last round (15*15 = 225 states)
+  alpha: 0.15              # learning rate
+  delta: 0.95              # discount factor (patience)
+  beta: 4.0e-6             # exploration decay: ε_t = exp(-β t)
+  q_init: uniform_rival    # Q starts at discounted payoff vs a rival pricing uniformly at random
+  tie_break: lowest_price  # when several prices are equally best, choose the lowest
+
+convergence:
+  stable_rounds: 100000    # best action unchanged in every state for this many rounds
+  max_rounds: 1000000000   # hard cap (1 billion rounds)
+
+experiment:
+  n_runs: 1000             # runs per setting (minimum 200 if computing time is short)
+  batch_size: 50           # runs saved together, so a stopped cloud session can resume
+  base_seed: 20261111      # run i uses seed base_seed + i
+
+ceiling:
+  # Ceilings are grid points (by index 0..14). Prices above the ceiling are REMOVED
+  # from both agents' choices; the grid itself never changes. See docs/decisions.md.
+  levels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]   # plus "none" (no ceiling)
+  include_no_ceiling: true
+  delta_c_not_applicable: [1]   # grid point 1 is below p_N, so Δ_c has no meaning there
+  delta_c_unreliable: [2]       # just above p_N: denominator of Δ_c is tiny
+
+impulse_response:
+  rounds_after: 15         # track both prices for 15 rounds after the forced deviation

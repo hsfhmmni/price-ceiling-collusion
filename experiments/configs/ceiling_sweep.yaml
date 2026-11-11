@@ -1,0 +1,4 @@
+# Experiment 2: ceiling sweep (main result). Levels come from config/baseline.yaml.
+name: ceiling_sweep
+overrides: {}
+ceilings: from_baseline
