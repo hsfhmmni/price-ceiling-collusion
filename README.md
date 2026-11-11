@@ -2,6 +2,8 @@
 
 *Meet Me at the Ceiling? Price Ceilings as Focal Points for Tacit Collusion Between Q-Learning Pricing Agents*
 
+**Author:** Hasif Hammani
+
 > **Status:** setup stage. The market model, agents, experiments and website are being built. See [docs/timeline.md](docs/timeline.md).
 
 ## What this project asks
