@@ -4,9 +4,10 @@ Submission: **2 January 2027**. The baseline checkpoint on **24 November 2026** 
 
 | Dates | Milestone | Done when |
 |---|---|---|
-| 11–17 Nov | Market model and benchmarks | `tests/test_market.py` passes: p_N ≈ 1.47, p_M ≈ 1.92, grid 1.43–1.97 |
-| 18–24 Nov | Two agents, first run | A single run converges |
-| **24 Nov** | **Checkpoint** | Prices settle clearly above the competitive price |
+| 11–17 Nov | Market model and benchmarks | Done 12 Nov: `tests/test_market.py` passes |
+| 12–19 Nov | Two agents, simulation, convergence and cycles, 100-run pilot (moved forward on 12 Nov) | A single run converges; pilot inside the pass band |
+| 19–21 Nov | Website skeleton (moved after the agent on 12 Nov) | Layout live on GitHub Pages |
+| **24 Nov** | **Checkpoint** | Average Δ between 0.80 and 0.90 over ≥ 100 runs; convergence share and average rounds compared with Schildknecht's replication |
 | 25 Nov–4 Dec | Numba speed-up, ceiling, pilot run timed on Kaggle; website speed test | Pilot time × planned runs fits before 21 Dec |
 | 5–21 Dec | Full experiments on Kaggle; minimum website built at the same time | All four experiments saved in `results/`; minimum website live |
 | 22–28 Dec | Figures and analysis | `analysis/make_figures.py` redraws every figure |
