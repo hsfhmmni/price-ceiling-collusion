@@ -17,3 +17,5 @@ Every design decision is recorded here with its date and reason. Newest at the b
 | 2026-11-11 | Heavy computing runs on Kaggle (full experiments) and Google Colab (quick-start); the local computer only runs tests that finish in seconds. | The project has no computing budget and the local computer is for storage and light tooling. |
 | 2026-11-11 | Licence: MIT for code; CC BY 4.0 for text, figures and data. | Both are permissive and only require credit, which suits an open research project. |
 | 2026-11-11 | Website: plain HTML, CSS and JavaScript with no build step, hosted on GitHub Pages. | Free hosting and nothing to compile. |
+| 2026-11-12 | Kaggle and Colab clone the public repository; Kaggle results are downloaded from the Output tab and committed from a personal computer, not pushed from Kaggle. | No GitHub token ever needs to be stored in a cloud notebook, which removes the main way a key could leak. |
+| 2026-11-12 | Kaggle sign-in on the personal computer, if ever needed, uses `kaggle auth login` (browser sign-in) rather than a copied key. | The author never handles the key, and it is saved outside the project folder. |

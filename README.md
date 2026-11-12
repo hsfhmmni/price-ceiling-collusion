@@ -33,7 +33,9 @@ Two outcomes are possible:
 
 ## How to run each part
 
-**Quick start (no installation):** open `notebooks/quickstart_colab.ipynb` in Google Colab. *(Coming soon.)*
+**Quick start (no installation):** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/hsfhmmni/price-ceiling-collusion/blob/main/notebooks/quickstart_colab.ipynb) *(notebook content coming soon)*
+
+**Cloud setup:** how to run the project on Kaggle and Colab, and how to keep keys safe, is in [docs/cloud-setup.md](docs/cloud-setup.md).
 
 **On your own computer (light work only):**
 
@@ -44,11 +46,11 @@ python -m pip install -r requirements.txt
 python -m pytest                # runs the fast checks
 ```
 
-**Full experiments:** these take hours and run on Kaggle Notebooks. See `experiments/kaggle/`. *(Coming soon.)*
+**Full experiments:** these take hours and run on Kaggle Notebooks. See [docs/cloud-setup.md](docs/cloud-setup.md). *(Experiment code coming soon.)*
+
+**Website:** <https://hsfhmmni.github.io/price-ceiling-collusion/>, published with GitHub Pages from the `web/` folder.
 
 **Redraw figures from saved results:** `python analysis/make_figures.py`. *(Coming soon.)*
-
-**Website:** published with GitHub Pages from the `web/` folder. *(Coming soon.)*
 
 ## Reproducibility
 
