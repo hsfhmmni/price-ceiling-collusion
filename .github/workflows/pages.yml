@@ -1,9 +1,13 @@
-# Publishes the web/ folder to GitHub Pages whenever main changes.
+# Publishes the web/ folder to GitHub Pages.
+# PAUSED while the repository is private (13 Nov 2026): GitHub Pages is not available
+# for private repositories on a free account, so automatic runs would only fail.
+# To turn it back on after making the repository public, restore the "push" trigger:
+#   push:
+#     branches: [main]
+#     paths: ["web/**", ".github/workflows/pages.yml"]
+# and switch Pages on (Settings > Pages > Source: GitHub Actions).
 name: pages
 on:
-  push:
-    branches: [main]
-    paths: ["web/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read

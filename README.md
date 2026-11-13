@@ -14,7 +14,7 @@
 | Q-learning agents | Done. Compiled with Numba for speed, about 0.1 seconds per run |
 | Baseline checkpoint | **Passed on 13 Nov.** Over 300 runs: average profit gain 0.858, average price 1.799, all runs converged. Schildknecht's (2026) independent replication reports 0.863 and 1.802. See [results/checkpoint_2026-11-13.md](results/checkpoint_2026-11-13.md) |
 | First pilots | Done. See [results/pilot_2026-11-12.md](results/pilot_2026-11-12.md) |
-| Website | Skeleton built: five pages, keyboard navigation, dark and light themes. Simulator not running yet |
+| Website | Skeleton built: five pages, keyboard navigation, dark and light themes. Simulator not running yet. Not online while the repository is private |
 | Ceiling sweep, memoryless control, punishment tests | Not started (5–21 Dec) |
 | Figures and article | Not started (22 Dec–1 Jan) |
 | Automatic tests | 62 tests, run on every upload |
@@ -46,9 +46,9 @@ Two outcomes are possible:
 
 ## How to run each part
 
-**Quick start (no installation):** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/hsfhmmni/price-ceiling-collusion/blob/main/notebooks/quickstart_colab.ipynb) *(notebook content coming soon)*
+**Quick start (no installation):** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/hsfhmmni/price-ceiling-collusion/blob/main/notebooks/quickstart_colab.ipynb) *(notebook content coming soon; while the repository is private, the button works only for people with access)*
 
-**Cloud setup:** how to run the project on Kaggle and Colab, and how to keep keys safe, is in [docs/cloud-setup.md](docs/cloud-setup.md).
+**Cloud setup:** how to run the project on Kaggle and Colab while the repository is private, and how to keep keys safe, is in [docs/cloud-setup.md](docs/cloud-setup.md).
 
 **On your own computer (light work only):**
 
@@ -65,7 +65,7 @@ python -m experiments.pilot --memory 0               # memoryless agents
 
 **Full experiments:** 14 ceiling settings × 1,000 runs, with and without memory, run on Kaggle Notebooks. See [docs/cloud-setup.md](docs/cloud-setup.md). *(Batch runner coming soon.)*
 
-**Website:** plain HTML, CSS and JavaScript in `web/`, published with GitHub Pages. To preview it on your computer, run `python -m http.server 8765 --directory web` and open <http://localhost:8765>. Press F1–F5, or 1–5, to switch pages.
+**Website:** plain HTML, CSS and JavaScript in `web/`, to be published with GitHub Pages. Publishing is paused while the repository is private. To preview it on your computer, run `python -m http.server 8765 --directory web` and open <http://localhost:8765>. Press F1–F5, or 1–5, to switch pages.
 
 **Redraw figures from saved results:** `python analysis/make_figures.py`. *(Coming soon.)*
 
