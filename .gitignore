@@ -27,6 +27,7 @@ results/*/manifest.json
 results/samples/
 results/pilot_runs/
 *.tmp
+code.zip
 results/**/*.npy
 results/**/*.npz
 results/**/*.parquet
