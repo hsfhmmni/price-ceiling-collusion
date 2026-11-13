@@ -2,7 +2,15 @@
 
 Rules: the title states the finding; label directly instead of legends; grey for context,
 colour for the point; no top/right frame; one annotation at the moment that matters.
-Colours follow the Okabe-Ito colour-blind-safe palette and match the website.
+
+Colours: Paul Tol's colour-blind-safe "vibrant" scheme, adapted, and checked with
+`python -m analysis.palette_check`. Every pair that must be told apart also differs by line
+style or marker, so colour is never the only cue. The website uses the same hues.
+
+Fonts: Cambria for text and Cambria-style maths (via matplotlib's mathtext, e.g. $p_N$,
+$\\Delta_c$) when Cambria is installed (Windows, Office). Elsewhere (Kaggle, Colab, Linux)
+it falls back to STIX, a free Times-like maths font bundled with matplotlib, so figures still
+draw correctly. Cambria is a Microsoft font and is not shipped with this repository.
 """
 from __future__ import annotations
 
@@ -10,18 +18,29 @@ from pathlib import Path
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
+from matplotlib import font_manager
 
-FIRM_A = "#0072B2"      # blue, solid line, circle
-FIRM_B = "#E69F00"      # orange, dashed line, square
-NASH = "#009E73"        # green, competitive price
-MONO = "#7F7F7F"        # grey, monopoly price
-CEIL = "#D55E00"        # vermillion, ceiling
-UP = "#009E73"          # prices pulled up (share below the ceiling fell)
-DOWN = "#D55E00"        # prices pushed down (share below rose)
-CONTEXT = "#C8C8C8"     # background / context
-INK = "#222222"
-MUTED = "#666666"
-SHADE = "#F2F2F2"
+# ---------------------------------------------------------------- colours
+FIRM_A = "#0077BB"      # blue: solid line, circles
+FIRM_B = "#EE7733"      # orange: dashed line, squares
+NASH = "#009988"        # teal: competitive price, dotted
+MONO = "#6E7B8B"        # slate: monopoly price, dotted
+CEIL = "#CC3311"        # red: ceiling, dash-dot
+UP = NASH               # prices pulled up (share below the ceiling fell)
+DOWN = CEIL             # prices pushed down (share below rose)
+CONTEXT = "#C3C8CF"     # cool grey: background series
+INK = "#1E2328"         # near-black text
+MUTED = "#5B6470"       # secondary text and axes
+SHADE = "#F3F0EA"       # warm paper: highlighted zones
+GRID = "#E6E8EB"
+
+CEIL_STYLE = (0, (6, 2, 1.5, 2))   # dash-dot, so the ceiling never looks like Firm B's dashes
+
+PALETTE = {
+    "Firm A": FIRM_A, "Firm B": FIRM_B, "Competitive": NASH, "Monopoly": MONO,
+    "Ceiling": CEIL, "Pulled up": UP, "Pushed down": DOWN, "Context": CONTEXT,
+    "Ink": INK, "Muted": MUTED, "Shade": SHADE,
+}
 
 FIG_DIR = Path(__file__).resolve().parents[1] / "figures"
 
@@ -29,22 +48,48 @@ WIDTH_FULL = 7.0        # inches, full page width
 WIDTH_HALF = 3.5
 
 
+def _has_font(name: str) -> bool:
+    try:
+        font_manager.findfont(name, fallback_to_default=False)
+        return True
+    except ValueError:
+        return False
+
+
+HAS_CAMBRIA = _has_font("Cambria")
+
+
 def use() -> None:
+    fonts = {
+        # Cambria text + Cambria maths letters; symbols Cambria lacks come from STIX
+        "font.family": "serif",
+        "font.serif": ["Cambria", "STIXGeneral", "DejaVu Serif"],
+        "mathtext.fontset": "custom",
+        "mathtext.rm": "Cambria",
+        "mathtext.it": "Cambria:italic",
+        "mathtext.bf": "Cambria:bold",
+        "mathtext.fallback": "stix",
+    } if HAS_CAMBRIA else {
+        "font.family": "serif",
+        "font.serif": ["STIXGeneral", "DejaVu Serif"],
+        "mathtext.fontset": "stix",
+    }
     mpl.rcParams.update({
-        "font.family": "DejaVu Sans",
-        "font.size": 8.5,
-        "axes.titlesize": 9,
+        **fonts,
+        "font.size": 9,
+        "axes.titlesize": 9.5,
         "axes.titleweight": "bold",
         "axes.titlelocation": "left",
-        "axes.labelsize": 8.5,
+        "axes.titlecolor": INK,
+        "axes.labelsize": 9,
         "axes.labelcolor": MUTED,
-        "axes.edgecolor": "#999999",
+        "axes.edgecolor": "#9AA1AA",
         "axes.linewidth": 0.6,
         "axes.spines.top": False,
         "axes.spines.right": False,
         "axes.grid": True,
         "axes.grid.axis": "y",
-        "grid.color": "#E8E8E8",
+        "grid.color": GRID,
         "grid.linewidth": 0.6,
         "xtick.color": MUTED,
         "ytick.color": MUTED,
@@ -55,6 +100,7 @@ def use() -> None:
         "savefig.dpi": 300,
         "savefig.bbox": "tight",
         "savefig.pad_inches": 0.08,
+        "pdf.fonttype": 42,          # embed real fonts in PDFs, so text stays editable
     })
 
 
@@ -66,23 +112,23 @@ def frame(fig, title: str, subtitle: str, source: str, sample: bool = False,
     axes and their labels is measured, and the line is placed just under it.
     """
     fig.subplots_adjust(top=top, **({} if bottom is None else {"bottom": bottom}))
-    fig.text(0.01, 0.985, title, ha="left", va="top", fontsize=11, fontweight="bold", color=INK)
-    fig.text(0.01, 0.985 - 0.075 * (3.0 / fig.get_figheight()), subtitle,
-             ha="left", va="top", fontsize=8.5, color=MUTED)
+    fig.text(0.01, 0.985, title, ha="left", va="top", fontsize=12.5, fontweight="bold", color=INK)
+    fig.text(0.01, 0.985 - 0.078 * (3.0 / fig.get_figheight()), subtitle,
+             ha="left", va="top", fontsize=9.5, color=MUTED, style="italic")
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
     low = min(ax.get_tightbbox(renderer).y0 for ax in fig.axes)
     y = fig.transFigure.inverted().transform((0, low))[1] - 0.02
     text = ("SAMPLE  ·  " if sample else "") + source
-    fig.text(0.01, y, text, ha="left", va="top", fontsize=7,
+    fig.text(0.01, y, text, ha="left", va="top", fontsize=7.5,
              color=CEIL if sample else MUTED, fontweight="bold" if sample else "normal")
 
 
-def ref_line(ax, y: float, label: str, color: str, style: str = ":", x_text: float = 1.005) -> None:
+def ref_line(ax, y: float, label: str, color: str, style=":", x_text: float = 1.005) -> None:
     """Horizontal reference line labelled at the right edge (no legend needed)."""
-    ax.axhline(y, color=color, ls=style, lw=1, zorder=1)
+    ax.axhline(y, color=color, ls=style, lw=1.1, zorder=1)
     ax.text(x_text, y, label, transform=ax.get_yaxis_transform(), color=color,
-            fontsize=7.5, va="center", ha="left")
+            fontsize=8.5, va="center", ha="left")
 
 
 def save(fig, name: str, folder: Path | None = None) -> list[Path]:

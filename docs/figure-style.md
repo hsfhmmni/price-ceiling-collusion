@@ -14,22 +14,33 @@ Collected on 13 November 2026 from published guides and gallery examples (source
 
 ## Shared style (`analysis/style.py`)
 
+Palette: **Paul Tol's colour-blind-safe "vibrant" scheme**, adapted (updated 13 Nov 2026). `python -m analysis.palette_check` simulates the three common kinds of colour blindness and prints how far apart each important pair stays; it also draws `figures/samples/palette.png`.
+
+| Element | Colour | Second cue |
+|---|---|---|
+| Firm A | Blue `#0077BB` | Solid line, filled circle |
+| Firm B | Orange `#EE7733` | Dashed line, filled square |
+| Competitive price $p_N$ | Teal `#009988` | Dotted line, labelled at the right edge |
+| Monopoly price $p_M$ | Slate `#6E7B8B` | Dotted line, labelled at the right edge |
+| Ceiling $\bar{p}$ | Red `#CC3311` | **Dash-dot** line, so it never looks like Firm B's dashes |
+| Pulled up / pushed down (Figure 5) | Teal / red | Direction of the line |
+| Context | Cool grey `#C3C8CF` | Drawn first, thin |
+| Text / secondary text | `#1E2328` / `#5B6470` | – |
+| Highlighted zone | Warm paper `#F3F0EA` | – |
+| Memory k = 1 / memoryless k = 0 | Same colour | Filled marker / hollow marker |
+
+Colour-blindness check (CIELAB difference, higher is easier; above 20 easy, 10–20 noticeable): every important pair stays at 13 or more in all four vision types. The two closest pairs, Firm B vs ceiling (16 under deuteranopia) and Firm A vs competitive (13 under tritanopia), also differ by line style.
+
 | Element | Choice |
 |---|---|
-| Firm A | Blue, solid line, filled circle |
-| Firm B | Orange, dashed line, filled square |
-| Competitive price p_N | Green, dotted line, labelled at the right edge |
-| Monopoly price p_M | Grey, dotted line, labelled at the right edge |
-| Ceiling | Red, dashed line |
-| Memory k = 1 / memoryless k = 0 | Filled marker / hollow marker |
-| Context | Light grey (`#BBBBBB`), drawn first, thin |
-| Font | matplotlib's built-in DejaVu Sans (same on every computer, Kaggle and Colab); 9–10 pt in the article |
+| Font | **Cambria** for text and **Cambria-style maths** (matplotlib mathtext: $p_N$, $p_M$, $\bar{p}$, $\Delta_c$) when Cambria is installed (Windows, Office). On Kaggle, Colab and Linux it falls back automatically to **STIX**, a free Times-like maths font bundled with matplotlib. Cambria is a Microsoft font and is not shipped in this repository. Titles 12.5 pt bold, subtitles 9.5 pt italic, labels 8.5–9 pt |
+| PDF output | Fonts embedded as real text (`pdf.fonttype = 42`), so labels stay searchable and editable |
 | Frame | Top and right spines off; y-grid only, very light |
 | Size | Single column 3.5 in wide, full width 7 in; `layout="constrained"` |
 | Output | PNG at 300 dpi + PDF into `figures/`; the same function draws both |
 | Footer | Small grey source line: experiment, runs, seeds |
 
-The blue/orange pair is the standard colour-blind-safe choice (the Okabe–Ito palette uses the same idea). The exact hex values will be checked with a colour-blindness simulator before submission.
+The website uses the same hues: lighter tints in its dark theme and deeper shades in its light theme for text contrast (`web/css/style.css`).
 
 ## Figure by figure
 

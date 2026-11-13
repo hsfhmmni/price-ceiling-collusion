@@ -1,4 +1,4 @@
-"""Article figures 2-7 (docs/analysis-plan.md section 10, docs/figure-style.md).
+﻿"""Article figures 2-7 (docs/analysis-plan.md section 10, docs/figure-style.md).
 
 Each function takes the runs and returns a matplotlib Figure. ``runs`` maps
 (ceiling_index or None, memory_k) -> list of model.simulate.RunResult.
@@ -48,10 +48,10 @@ def fig_price_line(cfg, bench, baseline_runs, title, subtitle, source, sample=Fa
                     transform=ax.get_xaxis_transform())    # x in prices, y below the tick labels
     ax.scatter(g, np.zeros_like(g), s=10, color=S.MUTED, zorder=3)
     ax.axhline(0, color="#999999", lw=0.8, zorder=1)
-    for x, name, col in [(bench.p_n, f"competitive\nprice {bench.p_n:.2f}", S.NASH),
-                         (bench.p_m, f"monopoly\nprice {bench.p_m:.2f}", S.MONO)]:
-        ax.axvline(x, color=col, ls=":", lw=1.1, zorder=1)
-        ax.text(x, 1.17, name, color=col, ha="center", va="bottom", fontsize=7.5)
+    for x, name, col in [(bench.p_n, f"competitive\nprice $p_N$ = {bench.p_n:.2f}", S.NASH),
+                         (bench.p_m, f"monopoly\nprice $p_M$ = {bench.p_m:.2f}", S.MONO)]:
+        ax.vlines(x, -0.06, 1.13, color=col, ls=":", lw=1.1, zorder=1)
+        ax.text(x, 1.17, name, color=col, ha="center", va="bottom", fontsize=8.5)
     ax.set_ylim(-0.06, 1.32)
     ax.set_xticks(g[1:14])
     ax.set_xticklabels([f"{p:.2f}" for p in g[1:14]], fontsize=7)
@@ -59,7 +59,7 @@ def fig_price_line(cfg, bench, baseline_runs, title, subtitle, source, sample=Fa
     ax.spines["bottom"].set_visible(False)
     ax.set_xlabel("Price ceiling (each grid price that can be a ceiling)", labelpad=26)
     ax.annotate("share of no-ceiling runs\nthis ceiling would bind",
-                xy=(g[10] + 0.006, share[10] + 0.02), xytext=(g[8] + 0.01, 1.1),
+                xy=(g[10] + 0.012, share[10] + 0.01), xytext=(g[8] + 0.01, 1.1),
                 fontsize=7.5, color=S.MUTED, ha="left",
                 arrowprops=dict(arrowstyle="->", color=S.MUTED, lw=0.8,
                                 connectionstyle="arc3,rad=0.3"))
@@ -82,10 +82,10 @@ def fig_one_run(bench, run_none, run_ceil, ceil_idx, beta, record_every,
         ax.axvspan(0, eps10 / 1e6, color=S.SHADE, zorder=0)
         ax.plot(x, a, color=S.FIRM_A, lw=1.3, zorder=3)
         ax.plot(x, b, color=S.FIRM_B, lw=1.3, ls="--", zorder=3)
-        S.ref_line(ax, bench.p_n, "competitive", S.NASH)
-        S.ref_line(ax, bench.p_m, "monopoly", S.MONO)
+        S.ref_line(ax, bench.p_n, "competitive $p_N$", S.NASH)
+        S.ref_line(ax, bench.p_m, "monopoly $p_M$", S.MONO)
         if c is not None:
-            S.ref_line(ax, bench.grid[c], "ceiling", S.CEIL, "--")
+            S.ref_line(ax, bench.grid[c], "ceiling $\\bar{p}$", S.CEIL, S.CEIL_STYLE)
         hi_a = a[-1] >= b[-1]          # put the higher line's label above, the lower one below
         ax.text(x[-1] + 0.03, max(a[-1], b[-1]) + 0.012, "Firm A" if hi_a else "Firm B",
                 color=S.FIRM_A if hi_a else S.FIRM_B, fontsize=7.5, va="bottom")
@@ -118,11 +118,11 @@ def fig_main_result(cfg, bench, runs, ceilings, title, subtitle, source, sample=
             ax.axvspan(min(focus) - 0.45, max(focus) + 0.45, color=S.SHADE, zorder=0)
 
     ceil_x = [i for i, c in enumerate(ceilings) if c is not None]
-    ax1.plot(ceil_x, [g[ceilings[i]] for i in ceil_x], color=S.CEIL, ls="--", lw=1, zorder=1)
-    ax1.text(ceil_x[0] - 0.1, g[ceilings[ceil_x[0]]] - 0.02, "price = ceiling",
+    ax1.plot(ceil_x, [g[ceilings[i]] for i in ceil_x], color=S.CEIL, ls=S.CEIL_STYLE, lw=1, zorder=1)
+    ax1.text(ceil_x[0] - 0.1, g[ceilings[ceil_x[0]]] - 0.02, "price = ceiling ($p = \\bar{p}$)",
              color=S.CEIL, fontsize=7.5, va="top")
-    S.ref_line(ax1, bench.p_n, "competitive", S.NASH)
-    S.ref_line(ax1, bench.p_m, "monopoly", S.MONO)
+    S.ref_line(ax1, bench.p_n, "competitive $p_N$", S.NASH)
+    S.ref_line(ax1, bench.p_m, "monopoly $p_M$", S.MONO)
 
     for k, marker, face, off in [(1, "o", S.FIRM_A, -0.12), (0, "s", "white", 0.12)]:
         for i, c in enumerate(ceilings):
@@ -143,7 +143,7 @@ def fig_main_result(cfg, bench, runs, ceilings, title, subtitle, source, sample=
                          elinewidth=1, capsize=0, zorder=3)
     ax1.set_ylabel("Average market price")
     ax1.set_ylim(bench.grid[0] - 0.02, bench.grid[-1] + 0.03)
-    ax2.set_ylabel("Ceiling-adjusted\nprofit gain")
+    ax2.set_ylabel("Ceiling-adjusted\nprofit gain $\\Delta_c$")
     ax2.axhline(0, color="#999999", lw=0.8)
     ax2.set_ylim(min(-0.1, ax2.get_ylim()[0]), max(1.1, ax2.get_ylim()[1]))
     ax2.set_xticks(xs)
@@ -198,8 +198,8 @@ def fig_focal_test(bench, runs, ceilings, title, subtitle, source, sample=False)
         ax.text(hi + 0.02, y, f"{(s0 if s1 < s0 else s1):.0%}", ha="left", va="center", fontsize=7,
                 color=S.INK if focus else S.MUTED)
         if padj < 0.05:
-            ax.text(1.04, y, "★", ha="center", va="center", color=S.INK, fontsize=9,
-                    transform=ax.get_yaxis_transform())
+            ax.scatter([1.04], [y], marker="*", s=60, color=S.INK, clip_on=False,
+                       transform=ax.get_yaxis_transform())    # a marker, so no font needs a star glyph
     # name the two dots once, on the focus row where they are furthest apart
     focus_rows = [i for i, (c, _, _) in enumerate(rows) if c >= 11] or [len(rows) - 1]
     r = max(focus_rows, key=lambda i: abs(rows[i][2] - rows[i][1]))
@@ -215,8 +215,10 @@ def fig_focal_test(bench, runs, ceilings, title, subtitle, source, sample=False)
     ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
     ax.set_xlabel("Share of runs settling below the ceiling price")
     ax.set_ylabel("Price ceiling")
-    ax.text(1.04, -0.9, "★ = significant\nafter correction", ha="center", va="top",
-            fontsize=6.5, color=S.MUTED, transform=ax.get_yaxis_transform())
+    ax.scatter([1.0], [-1.0], marker="*", s=40, color=S.MUTED, clip_on=False,
+               transform=ax.get_yaxis_transform())
+    ax.text(1.03, -1.0, "= significant\nafter correction", ha="left", va="center",
+            fontsize=7, color=S.MUTED, transform=ax.get_yaxis_transform())
     S.frame(fig, title, subtitle, source, sample, top=0.88)
     return fig, rows, adj
 
@@ -244,13 +246,13 @@ def fig_where_settle(bench, runs, settings, title, subtitle, source, sample=Fals
                        edgecolor="none", zorder=3)
         ax.axhline(y0, color="#BBBBBB", lw=0.6, zorder=1)
         if c is not None:
-            ax.plot([g[c], g[c]], [y0, y0 + 0.85], color=S.CEIL, ls="--", lw=1, zorder=2)
+            ax.plot([g[c], g[c]], [y0, y0 + 0.85], color=S.CEIL, ls=S.CEIL_STYLE, lw=1, zorder=2)
         ax.text(g[0] - 0.035, y0 + 0.1, "No ceiling" if c is None else f"Ceiling {g[c]:.2f}",
                 ha="right", va="bottom", fontsize=8, color=S.INK)
     for x, col in [(bench.p_n, S.NASH), (bench.p_m, S.MONO)]:
         ax.axvline(x, color=col, ls=":", lw=1, zorder=0)
-    ax.text(bench.p_n, len(settings) * row_h - 0.05, "competitive", color=S.NASH, fontsize=7.5, ha="center")
-    ax.text(bench.p_m, len(settings) * row_h - 0.05, "monopoly", color=S.MONO, fontsize=7.5, ha="center")
+    ax.text(bench.p_n, len(settings) * row_h - 0.05, "competitive $p_N$", color=S.NASH, fontsize=8.5, ha="center")
+    ax.text(bench.p_m, len(settings) * row_h - 0.05, "monopoly $p_M$", color=S.MONO, fontsize=8.5, ha="center")
     ax.set_yticks([])
     ax.set_xlim(g[0] - 0.02, g[-1] + 0.02)
     ax.set_ylim(-0.1, len(settings) * row_h + 0.1)
@@ -290,7 +292,7 @@ def fig_punishment(bench, runs, profits, settings, delta, title, subtitle, sourc
         ax.plot(t, p[:, 1], color=S.FIRM_B, lw=1.4, ls="--", marker="s", ms=2.5, zorder=3)
         ax.axhline(bench.p_n, color=S.NASH, ls=":", lw=1)
         if c is not None:
-            ax.axhline(g[c], color=S.CEIL, ls="--", lw=1)
+            ax.axhline(g[c], color=S.CEIL, ls=S.CEIL_STYLE, lw=1)
         ax.axvline(0, color="#BBBBBB", lw=0.6)
         ax.set_title("No ceiling" if c is None else f"Ceiling {g[c]:.2f}", fontsize=8.5)
         ax.text(0.98, 0.04, f"cut paid off: {paid:.0%}\n({n} tests)", transform=ax.transAxes,
