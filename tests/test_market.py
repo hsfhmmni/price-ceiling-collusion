@@ -105,13 +105,29 @@ def test_no_ceiling_profit_is_best_grid_profit():
         max(market.profit([p, p], CFG)[0] for p in B.grid))
 
 
-def test_delta_c_flags_match_config():
-    """Grid point 1 is below p_N, so Delta_c is not applicable there (docs/decisions.md)."""
-    computed_na = [i for i in CFG["ceiling"]["levels"]
-                   if market.delta_c_status(CFG, i, B) == "not applicable"]
-    assert computed_na == CFG["ceiling"]["delta_c_not_applicable"] == [1]
-    assert market.delta_c_status(CFG, 2, B) == "unreliable"
-    assert market.delta_c_status(CFG, 7, B) == "ok"
+def test_delta_c_status_rules():
+    """docs/analysis-plan.md: 1 not applicable, 2 not meaningful, 3 unreliable, 4-13 ok."""
+    status = {i: market.delta_c_status(CFG, i, B) for i in CFG["ceiling"]["levels"]}
+    assert status[1] == "not applicable"
+    assert status[2] == "not meaningful"
+    assert status[3] == "unreliable"
+    assert all(status[i] == "ok" for i in range(4, 14))
+    assert market.delta_c_status(CFG, None, B) == "ok"
+
+
+def test_grid_competitive_outcomes():
+    """On the 15-price grid, both firms at grid point 1 or at grid point 2 are one-shot Nash."""
+    assert market.grid_nash_indices(CFG, None, B) == [1, 2]
+    pm = market.profit_matrix(CFG, B.grid)
+    assert market.grid_best_response(pm, 9, 15) == 5      # undercutting pays one round
+
+
+def test_q_table_sizes():
+    m = len(B.grid)
+    assert market.q_entries(None, m) == 3375
+    assert market.q_entries(7, m) == 512
+    assert market.q_entries(3, m) == 64
+    assert market.q_entries(None, m, memory_k=0) == 15
 
 
 def test_ceiling_table_has_14_settings():

@@ -36,8 +36,11 @@ ceiling:
   # from both agents' choices; the grid itself never changes. See docs/decisions.md.
   levels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]   # plus "none" (no ceiling)
   include_no_ceiling: true
-  delta_c_not_applicable: [1]   # grid point 1 is below p_N, so Δ_c has no meaning there
-  delta_c_unreliable: [2]       # just above p_N: denominator of Δ_c is tiny
+  # Δ_c status is computed by rule in model/market.py (docs/analysis-plan.md):
+  # 'not applicable' if π_M(c) <= π_N; 'not meaningful' if the best allowed outcome is a
+  # one-shot competitive outcome; 'unreliable' if π_M(c) − π_N is below this share of its
+  # no-ceiling size. With these settings: 1 not applicable, 2 not meaningful, 3 unreliable.
+  delta_c_unreliable_below: 0.30
 
 impulse_response:
   rounds_after: 15         # track both prices for 15 rounds after the forced deviation

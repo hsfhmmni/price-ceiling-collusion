@@ -42,7 +42,7 @@ Two outcomes are possible:
 | `figures/` | Every figure in the article |
 | `web/` | The interactive website (plain HTML, CSS and JavaScript) |
 | `tests/` | Automatic checks that the model matches the paper |
-| `docs/` | Proposal, website blueprint, decision log, timeline and references |
+| `docs/` | Proposal, website blueprint, **analysis plan** (rules and figures fixed before the experiments), decision log, timeline and references |
 
 ## How to run each part
 

@@ -1,6 +1,7 @@
-"""Profit gain Delta and ceiling-adjusted Delta_c."""
+"""Profit gains, outcome definitions and the statistics for the main test."""
 import math
 
+import numpy as np
 import pytest
 
 from model import metrics
@@ -24,3 +25,57 @@ def test_mean_ci95_ignores_nan_and_brackets_mean():
     mean, lo, hi = metrics.mean_ci95([0.8, 0.9, math.nan, 0.85])
     assert mean == pytest.approx(0.85)
     assert lo < mean < hi
+
+
+# ---------------------------------------------------------------- outcome definitions (S3)
+def test_market_price_averages_both_firms_over_the_cycle():
+    assert metrics.market_price(np.array([[1.6, 1.8], [1.7, 1.9]])) == pytest.approx(1.75)
+
+
+def test_below_is_strict():
+    cyc = np.array([[1.8, 1.8]])
+    assert not metrics.is_below(cyc, 1.8)
+    assert metrics.is_below(cyc, 1.81)
+
+
+def test_at_ceiling_needs_both_firms_every_step():
+    assert metrics.is_at_ceiling(np.array([[9, 9], [9, 9]]), 9)
+    assert not metrics.is_at_ceiling(np.array([[9, 9], [9, 8]]), 9)
+    assert not metrics.is_at_ceiling(np.array([[9, 9]]), None)
+
+
+def test_binding_share():
+    cycles = [np.array([[10, 10]]), np.array([[8, 9]]), np.array([[7, 11], [9, 9]])]
+    assert metrics.binding_share(cycles, 9) == pytest.approx(2 / 3)
+    assert metrics.binding_share(cycles, 13) == 0
+
+
+# ---------------------------------------------------------------- statistics (S1, S7)
+def test_two_proportion_test_direction():
+    z, p = metrics.two_proportion_test(30, 100, 60, 100, "less")
+    assert z < 0 and p < 0.001
+    _, p_other = metrics.two_proportion_test(60, 100, 30, 100, "less")
+    assert p_other > 0.99
+
+
+def test_two_proportion_test_known_value():
+    # 40/100 vs 50/100: pooled 0.45, se = sqrt(.45*.55*.02) = 0.07036, z = -1.421
+    z, p = metrics.two_proportion_test(40, 100, 50, 100, "two-sided")
+    assert z == pytest.approx(-1.4213, abs=1e-3)
+    assert p == pytest.approx(0.1552, abs=1e-3)
+
+
+def test_two_proportion_test_degenerate():
+    assert metrics.two_proportion_test(0, 50, 0, 50) == (0.0, 1.0)
+
+
+def test_holm_adjustment():
+    adj = metrics.holm([0.01, 0.04, 0.03, 0.20])
+    # sorted 0.01, 0.03, 0.04, 0.20 -> x4, x3, x2, x1 with running max
+    assert adj.tolist() == pytest.approx([0.04, 0.09, 0.09, 0.20])
+
+
+def test_detectable_difference_matches_review():
+    """Review: 1,000 runs detect about 6 points; 200 runs about 14 (13 tests, p0 = 0.5)."""
+    assert metrics.detectable_difference(0.5, 1000, n_tests=13) == pytest.approx(0.07, abs=0.015)
+    assert metrics.detectable_difference(0.5, 200, n_tests=13) == pytest.approx(0.15, abs=0.03)
