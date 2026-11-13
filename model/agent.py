@@ -91,6 +91,22 @@ def learn(profits: np.ndarray, n_allowed: int, memory_k: int,
     The random generator is seeded HERE, inside the compiled code: Numba keeps its own
     random numbers, so seeding NumPy outside would have no effect.
     """
+    path = np.zeros((0, 2), dtype=np.int64)
+    return learn_recorded(profits, n_allowed, memory_k, alpha, delta, beta,
+                          stable_rounds, max_rounds, seed, path, 0)
+
+
+@njit(cache=True)
+def learn_recorded(profits: np.ndarray, n_allowed: int, memory_k: int,
+                   alpha: float, delta: float, beta: float,
+                   stable_rounds: int, max_rounds: int, seed: int,
+                   path_sums: np.ndarray, record_every: int):
+    """Same as ``learn``, optionally recording the price path for figures.
+
+    If record_every > 0, path_sums[w] holds the SUM of both firms' price indices over
+    window w (rounds w*record_every .. (w+1)*record_every - 1); divide by record_every for
+    the window average. Recording never changes the random draws, so results are identical.
+    """
     np.random.seed(seed)
     m = profits.shape[0]
     n_states = m * m if memory_k == 1 else 1
@@ -109,6 +125,12 @@ def learn(profits: np.ndarray, n_allowed: int, memory_k: int,
         eps = np.exp(-beta * t)
         a1 = np.random.randint(0, n_allowed) if np.random.random() < eps else greedy[0, s]
         a2 = np.random.randint(0, n_allowed) if np.random.random() < eps else greedy[1, s]
+
+        if record_every > 0:
+            w = t // record_every
+            if w < path_sums.shape[0]:
+                path_sums[w, 0] += a1
+                path_sums[w, 1] += a2
 
         r1 = profits[a1, a2, 0]
         r2 = profits[a1, a2, 1]

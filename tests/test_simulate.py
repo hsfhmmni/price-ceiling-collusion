@@ -21,6 +21,15 @@ def test_same_seed_gives_identical_run(baseline_run):
     assert np.array_equal(again.cycle, baseline_run.cycle)
 
 
+def test_recording_the_path_does_not_change_the_run(baseline_run):
+    rec = simulate.run_one(SETUP, seed=1, record_every=1000)
+    assert rec.rounds == baseline_run.rounds
+    assert np.array_equal(rec.greedy, baseline_run.greedy)
+    assert rec.path.shape == (baseline_run.rounds // 1000, 2)
+    g = SETUP.bench.grid
+    assert g[0] <= rec.path.min() and rec.path.max() <= g[-1]
+
+
 def test_different_seeds_differ(baseline_run):
     other = simulate.run_one(SETUP, seed=2)
     assert other.rounds != baseline_run.rounds

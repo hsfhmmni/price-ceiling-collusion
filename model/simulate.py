@@ -52,6 +52,7 @@ class RunResult:
     delta: float               # Calvano profit gain, both firms averaged
     delta_c: float             # ceiling-adjusted profit gain (NaN if not applicable)
     cycle_prices: np.ndarray = field(repr=False, default=None)
+    path: np.ndarray | None = field(repr=False, default=None)   # (windows, 2) average prices, if recorded
 
     @property
     def cycle_length(self) -> int:
@@ -76,18 +77,26 @@ def find_cycle(greedy: np.ndarray, start_state: int, m: int, memory_k: int) -> n
 
 
 def run_one(setup: Setup, seed: int, ceiling_index: int | None = None,
-            memory_k: int | None = None) -> RunResult:
+            memory_k: int | None = None, record_every: int = 0,
+            max_windows: int = 10_000) -> RunResult:
+    """One run. With record_every > 0, also keeps the price path (window averages, as prices)."""
     cfg = setup.cfg
     a = cfg["agents"]
     k = a["memory_k"] if memory_k is None else memory_k
     n_allowed = ceiling.n_allowed(ceiling_index, setup.m)
+    sums = np.zeros((max_windows if record_every > 0 else 0, 2), dtype=np.int64)
 
-    _, greedy, rounds, converged, last_state = agent.learn(
+    _, greedy, rounds, converged, last_state = agent.learn_recorded(
         setup.profits, n_allowed, k,
         a["alpha"], a["delta"], a["beta"],
         cfg["convergence"]["stable_rounds"], cfg["convergence"]["max_rounds"],
-        seed,
+        seed, sums, record_every,
     )
+    path = None
+    if record_every > 0:
+        n_full = min(int(rounds) // record_every, max_windows)
+        idx = sums[:n_full] / record_every                       # average grid index per window
+        path = np.interp(idx, np.arange(setup.m), setup.bench.grid)   # grid is evenly spaced
 
     cycle = find_cycle(greedy, last_state, setup.m, k)
     avg_profit = setup.profits[cycle[:, 0], cycle[:, 1]].mean(axis=0)
@@ -102,4 +111,5 @@ def run_one(setup: Setup, seed: int, ceiling_index: int | None = None,
         delta=metrics.profit_gain(pi_bar, b.pi_n, b.pi_m),
         delta_c=metrics.profit_gain_ceiling(pi_bar, b.pi_n, pi_m_c),
         cycle_prices=b.grid[cycle],
+        path=path,
     )
