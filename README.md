@@ -4,7 +4,20 @@
 
 **Author:** Hasif Hammani
 
-> **Status:** setup stage. The market model, agents, experiments and website are being built. See [docs/timeline.md](docs/timeline.md).
+> **Status (13 November 2026):** the market model and Q-learning agents are built and tested, and the **baseline replication checkpoint has passed**. Next: design fixes, the experiment runner, and the full experiments on Kaggle (5–21 December). See [docs/timeline.md](docs/timeline.md).
+
+## Progress so far
+
+| Part | Status |
+|---|---|
+| Market model | Done. Competitive price 1.4729 and monopoly price 1.9250, matching Calvano et al. (2020) |
+| Q-learning agents | Done. Compiled with Numba for speed, about 0.1 seconds per run |
+| Baseline checkpoint | **Passed on 13 Nov.** Over 300 runs: average profit gain 0.858, average price 1.799, all runs converged. Schildknecht's (2026) independent replication reports 0.863 and 1.802. See [results/checkpoint_2026-11-13.md](results/checkpoint_2026-11-13.md) |
+| First pilots | Done. See [results/pilot_2026-11-12.md](results/pilot_2026-11-12.md) |
+| Website | Skeleton built: five pages, keyboard navigation, dark and light themes. Simulator not running yet |
+| Ceiling sweep, memoryless control, punishment tests | Not started (5–21 Dec) |
+| Figures and article | Not started (22 Dec–1 Jan) |
+| Automatic tests | 62 tests, run on every upload |
 
 ## What this project asks
 
@@ -25,7 +38,7 @@ Two outcomes are possible:
 | `experiments/` | Scripts that run the four experiments in resumable batches, plus Kaggle notebooks |
 | `notebooks/` | A Google Colab quick-start that runs a small version in minutes and redraws figures |
 | `analysis/` | Code that redraws every article figure from saved results |
-| `results/` | Saved experiment summaries and the random seeds used |
+| `results/` | Saved experiment summaries and the random seeds used; pilot and checkpoint reports |
 | `figures/` | Every figure in the article |
 | `web/` | The interactive website (plain HTML, CSS and JavaScript) |
 | `tests/` | Automatic checks that the model matches the paper |
@@ -43,18 +56,22 @@ Two outcomes are possible:
 python -m venv .venv
 .venv\Scripts\activate          # Windows; on macOS/Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m pytest                # runs the fast checks
+python -m pytest                # runs the fast checks (a few seconds)
+python -m model.market          # prints the benchmark prices and the ceiling table
+python -m experiments.pilot     # 100-run baseline pilot (about 10 seconds)
+python -m experiments.pilot --ceiling 9 --runs 200   # pilot under a ceiling
+python -m experiments.pilot --memory 0               # memoryless agents
 ```
 
-**Full experiments:** these take hours and run on Kaggle Notebooks. See [docs/cloud-setup.md](docs/cloud-setup.md). *(Experiment code coming soon.)*
+**Full experiments:** 14 ceiling settings × 1,000 runs, with and without memory, run on Kaggle Notebooks. See [docs/cloud-setup.md](docs/cloud-setup.md). *(Batch runner coming soon.)*
 
-**Website:** <https://hsfhmmni.github.io/price-ceiling-collusion/>, published with GitHub Pages from the `web/` folder.
+**Website:** plain HTML, CSS and JavaScript in `web/`, published with GitHub Pages. To preview it on your computer, run `python -m http.server 8765 --directory web` and open <http://localhost:8765>. Press F1–F5, or 1–5, to switch pages.
 
 **Redraw figures from saved results:** `python analysis/make_figures.py`. *(Coming soon.)*
 
 ## Reproducibility
 
-Every run uses a recorded random seed, so anyone can repeat it and get identical results. All settings are in `config/baseline.yaml`, and every design choice is explained in [docs/decisions.md](docs/decisions.md).
+Every run uses a recorded random seed (`base_seed + run number`), set inside the compiled code, so anyone can repeat it and get identical results; a test checks this. All settings are in `config/baseline.yaml`, and every design choice is explained in [docs/decisions.md](docs/decisions.md).
 
 ## Licence
 
