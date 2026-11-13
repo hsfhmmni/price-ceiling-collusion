@@ -45,11 +45,17 @@ Because the code comes from your own Drive, **no GitHub key is needed**, even th
 
 ## When the code changes
 
-`code.zip` is a snapshot. After the code changes, a new snapshot is made from the latest commit and uploaded to the same Drive folder:
+`code.zip` is a snapshot. After the code changes, a new snapshot is made from the latest commit and copied into the Drive folder. On this computer, Google Drive for desktop mirrors My Drive at `G:\My Drive`, so copying the file there uploads it:
 
 ```bash
-git archive --format=zip --prefix=price-ceiling-collusion/ -o code.zip HEAD
+git archive --format=zip --prefix=price-ceiling-collusion/ --add-virtual-file="price-ceiling-collusion/BUNDLE.txt:Code snapshot of commit $(git rev-parse --short HEAD)" -o code.zip HEAD
 ```
+
+```bash
+cp code.zip "/g/My Drive/price-ceiling-collusion/code.zip" && rm code.zip
+```
+
+The experiment notebook in the Drive folder is a copy of `experiments/colab/run_experiments.ipynb`; copy it again the same way if it changes.
 
 The notebook prints the snapshot's commit, so you can see which version ran.
 
