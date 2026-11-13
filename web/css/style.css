@@ -1,1 +1,230 @@
-/* TODO (Stage 5): terminal-style theme, dark by default with a light toggle. */
+/* Price Ceiling Simulator: terminal look, beginner layout.
+   Colours are tokens so the dark and light themes swap in one place.
+   Firm A = blue (solid line), Firm B = orange (dashed line): a colour-blind-safe pair. */
+
+:root,
+:root[data-theme="dark"] {
+  --bg: #0a0c0f;
+  --panel: #10141a;
+  --panel-head: #161b22;
+  --border: #262d36;
+  --text: #e6e4de;
+  --muted: #8e959e;
+  --amber: #ffb000;
+  --firm-a: #4c9aff;
+  --firm-b: #ff8c1a;
+  --nash: #3fb950;
+  --mono-line: #9aa0a6;
+  --ceiling: #f85149;
+  --focus: #ffb000;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f4f3ef;
+  --panel: #ffffff;
+  --panel-head: #efede7;
+  --border: #d3d0c8;
+  --text: #1b1e22;
+  --muted: #5a616a;
+  --amber: #8a5a00;
+  --firm-a: #1f6feb;
+  --firm-b: #b85400;
+  --nash: #1a7f37;
+  --mono-line: #6e7781;
+  --ceiling: #cf222e;
+  --focus: #1f6feb;
+  color-scheme: light;
+}
+
+/* Fonts: the reader's own system fonts, so the site makes no outside requests. */
+:root {
+  --font-mono: ui-monospace, "JetBrains Mono", "IBM Plex Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --gap: 12px;
+  --gutter: 16px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.55 var(--font-sans);
+  min-height: 100vh;
+}
+
+a { color: var(--amber); }
+a:focus-visible, button:focus-visible, main:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+kbd {
+  font: 600 11px/1 var(--font-mono);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 2px 4px;
+  color: var(--amber);
+}
+
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: var(--gutter); top: 8px; z-index: 10; background: var(--panel); padding: 6px 10px; }
+
+/* ------------------------------------------------------------- top bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  padding: 8px var(--gutter);
+  background: var(--panel-head);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+.brand-mark { font: 700 14px var(--font-mono); color: var(--bg); background: var(--amber); padding: 2px 6px; letter-spacing: .08em; }
+.brand-name { font: 600 13px var(--font-mono); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+
+.fkeys { display: flex; gap: 4px; margin-left: auto; }
+.fkeys a {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 10px;
+  font: 600 12px var(--font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+.fkeys a:hover { color: var(--text); border-color: var(--border); }
+.fkeys a[aria-current="page"] { color: var(--text); border-color: var(--amber); background: var(--panel); }
+
+.theme-toggle {
+  font: 600 11px var(--font-mono);
+  letter-spacing: .08em;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  padding: 5px 8px;
+  cursor: pointer;
+}
+.theme-toggle:hover { color: var(--text); }
+
+/* ------------------------------------------------------------- ticker */
+.ticker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  padding: 6px var(--gutter);
+  border-bottom: 1px solid var(--border);
+  font: 12px var(--font-mono);
+  letter-spacing: .04em;
+}
+.tick { display: inline-flex; gap: 8px; white-space: nowrap; }
+.tick-label { color: var(--muted); }
+.tick-label.firm-a { color: var(--firm-a); }
+.tick-label.firm-b { color: var(--firm-b); }
+.tick-value { color: var(--amber); font-variant-numeric: tabular-nums; }
+.tick-note { margin-left: auto; color: var(--muted); }
+
+/* ------------------------------------------------------------- pages */
+main { padding: var(--gutter); max-width: 1400px; margin: 0 auto; }
+
+.page-spacious { max-width: 760px; margin: 0 auto; padding: 8px 0 32px; }
+.page-spacious h1 { font: 700 28px/1.2 var(--font-mono); color: var(--amber); margin: 16px 0 8px; }
+.page-spacious h2 { font: 600 17px var(--font-mono); margin: 32px 0 8px; }
+.lead { font-size: 17px; color: var(--text); max-width: 62ch; }
+.next { margin-top: 24px; color: var(--muted); }
+
+/* ------------------------------------------------------------- panels */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--panel-head);
+  border-bottom: 1px solid var(--border);
+}
+.panel-head h2 { margin: 0; font: 600 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+
+.badge { font: 700 10px var(--font-mono); letter-spacing: .1em; padding: 2px 6px; border: 1px solid currentColor; white-space: nowrap; }
+.badge-live { color: var(--nash); }
+.badge-live::before { content: "\25CF "; }
+.badge-real { color: var(--firm-a); }
+.badge-info { color: var(--muted); }
+
+.caption { margin: 0; padding: 8px 10px 0; font-size: 13px; color: var(--muted); }
+.panel-body { padding: 10px; flex: 1; }
+
+.placeholder {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 96px;
+  margin: 10px;
+  border: 1px dashed var(--border);
+  color: var(--muted);
+  font: 12px var(--font-mono);
+  letter-spacing: .04em;
+  text-align: center;
+}
+.placeholder.tall { min-height: 300px; }
+
+.grid { display: grid; gap: var(--gap); }
+.grid-live { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-live .span-chart { grid-column: 1 / -1; }
+.grid-live .span-feed { grid-column: 1 / -1; }
+.grid-two { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+
+.story-steps { display: grid; gap: var(--gap); margin-top: 24px; }
+
+.control-list { width: 100%; margin: 0; font: 12px var(--font-mono); }
+.control-list div { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.control-list dt { color: var(--muted); }
+.control-list dd { margin: 0; color: var(--amber); }
+
+.meter { width: 100%; height: 6px; background: var(--border); }
+.meter span { display: block; height: 100%; background: var(--amber); }
+
+.feed { list-style: none; margin: 0; font: 12px var(--font-mono); }
+.feed li { padding: 3px 0; color: var(--muted); }
+.feed-round { color: var(--amber); display: inline-block; min-width: 7ch; }
+
+.range-buttons { display: flex; gap: 6px; padding: 0 10px 10px; font: 600 11px var(--font-mono); }
+.range-buttons span { border: 1px solid var(--border); padding: 3px 8px; color: var(--muted); }
+
+.honesty { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
+
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--gap); }
+.card { background: var(--panel); border: 1px solid var(--border); padding: 12px; }
+.card h3 { margin: 0 0 6px; font: 600 13px var(--font-mono); color: var(--amber); }
+.card p { margin: 0; font-size: 13px; color: var(--muted); }
+
+/* ------------------------------------------------------------- phones and small tablets */
+@media (max-width: 760px) {
+  body { padding-bottom: 64px; }               /* room for the bottom tab bar */
+  .brand-name { display: none; }
+  .fkeys {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+    margin: 0; gap: 0;
+    background: var(--panel-head);
+    border-top: 1px solid var(--border);
+  }
+  .fkeys a { flex: 1; flex-direction: column; gap: 2px; padding: 8px 0; justify-content: center; font-size: 11px; }
+  .fkeys kbd { display: none; }
+  .theme-toggle { margin-left: auto; }
+  .tick-note { display: none; }
+  .grid-live, .grid-two { grid-template-columns: minmax(0, 1fr); }
+  .placeholder.tall { min-height: 200px; }
+  .page-spacious h1 { font-size: 22px; }
+}
+
+/* Readers who ask for less motion get no animations. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

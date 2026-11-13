@@ -1,60 +1,180 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Price Ceiling Simulator</title>
-  <meta name="description" content="Watch two pricing algorithms learn to keep prices high, then test what a price ceiling does to them. Coming soon.">
-  <!-- Temporary coming-soon page. Stage 5 replaces it with the terminal-style site (css/style.css, js/). -->
-  <style>
-    :root {
-      --bg: #0b0d10; --panel: #12161b; --border: #2a3038;
-      --amber: #ffb000; --text: #e8e6e1; --muted: #8b929b; --green: #3fb950;
-    }
-    @media (prefers-color-scheme: light) {
-      :root { --bg: #f6f5f1; --panel: #ffffff; --border: #d6d3cc;
-              --amber: #9a6400; --text: #1c1f23; --muted: #5d636b; --green: #1a7f37; }
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100vh; display: grid; place-items: center;
-      background: var(--bg); color: var(--text);
-      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      padding: 16px;
-    }
-    .panel {
-      width: 100%; max-width: 640px; background: var(--panel);
-      border: 1px solid var(--border);
-    }
-    .bar {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 6px 12px; border-bottom: 1px solid var(--border);
-      font: 12px/1.4 ui-monospace, "JetBrains Mono", "IBM Plex Mono", Consolas, monospace;
-      color: var(--muted); letter-spacing: .04em;
-    }
-    .badge { color: var(--amber); }
-    .badge::before { content: "\25CF "; color: var(--green); }
-    .body { padding: 24px 20px 28px; }
-    h1 { margin: 0 0 4px; font-size: 1.6rem; color: var(--amber);
-         font-family: ui-monospace, "JetBrains Mono", "IBM Plex Mono", Consolas, monospace; }
-    .sub { margin: 0 0 20px; color: var(--muted); }
-    p { margin: 0 0 14px; }
-    a { color: var(--amber); }
-    .foot { margin-top: 22px; font-size: .85rem; color: var(--muted); }
-  </style>
+  <meta name="description" content="Watch two pricing algorithms learn to keep prices high, then test what a price ceiling does to them.">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // Apply a saved theme before the page draws, so it does not flash.
+    try { var t = localStorage.getItem("pcs-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
 </head>
 <body>
-  <main class="panel">
-    <div class="bar"><span>PRICE CEILING SIMULATOR</span><span class="badge">COMING SOON</span></div>
-    <div class="body">
-      <h1>Meet Me at the Ceiling?</h1>
-      <p class="sub">Price ceilings and tacit collusion between AI pricing agents</p>
-      <p>Two pricing programs that learn by trial and error can end up keeping prices high together, without ever communicating. This is called tacit collusion.</p>
-      <p>This site will let you watch them learn, then test what a government price ceiling does: does it push prices down, or give the programs a target to meet at?</p>
-      <p>The interactive simulator is being built and will appear here.</p>
-      <p><a href="https://github.com/hsfhmmni/price-ceiling-collusion">View the research code on GitHub</a></p>
-      <p class="foot">A research project by Hasif Hammani.</p>
-    </div>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">PCS</span><span class="brand-name">Price Ceiling Simulator</span></div>
+    <nav class="fkeys" aria-label="Pages">
+      <a href="#story"   data-page="story"><kbd>F1</kbd><span>Story</span></a>
+      <a href="#live"    data-page="live"><kbd>F2</kbd><span>Live</span></a>
+      <a href="#replay"  data-page="replay"><kbd>F3</kbd><span>Replay</span></a>
+      <a href="#results" data-page="results"><kbd>F4</kbd><span>Results</span></a>
+      <a href="#info"    data-page="info"><kbd>F5</kbd><span>Info</span></a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch to light theme">LIGHT</button>
+  </header>
+
+  <div class="ticker" role="status" aria-label="Live simulation readout">
+    <span class="tick"><span class="tick-label">ROUND</span><span class="tick-value" data-tick="round">&mdash;</span></span>
+    <span class="tick"><span class="tick-label firm-a">FIRM A</span><span class="tick-value" data-tick="firm-a">&mdash;</span></span>
+    <span class="tick"><span class="tick-label firm-b">FIRM B</span><span class="tick-value" data-tick="firm-b">&mdash;</span></span>
+    <span class="tick"><span class="tick-label">PROFIT GAIN</span><span class="tick-value" data-tick="gain">&mdash;</span></span>
+    <span class="tick"><span class="tick-label">EXPLORING</span><span class="tick-value" data-tick="explore">&mdash;</span></span>
+    <span class="tick tick-note">SIMULATOR NOT RUNNING YET</span>
+  </div>
+
+  <main id="main" tabindex="-1">
+
+    <!-- ===================================================== F1 STORY -->
+    <section class="page page-spacious" id="page-story" data-title="Story" hidden>
+      <h1>Meet me at the ceiling?</h1>
+      <p class="lead">Two pricing programs can learn to keep prices high together without ever sending a message. This site lets you watch it happen, then test what a government price ceiling does to them.</p>
+
+      <div class="story-steps">
+        <article class="panel">
+          <header class="panel-head"><h2>1. Competition</h2><span class="badge badge-info">STORY</span></header>
+          <p class="caption">Two cola sellers keep undercutting each other until prices are close to cost.</p>
+          <div class="panel-body placeholder">Animation coming soon</div>
+        </article>
+        <article class="panel">
+          <header class="panel-head"><h2>2. Tacit collusion</h2><span class="badge badge-info">STORY</span></header>
+          <p class="caption">Their pricing programs learn that undercutting starts a price war, so both keep prices high.</p>
+          <div class="panel-body placeholder">Animation coming soon</div>
+        </article>
+        <article class="panel">
+          <header class="panel-head"><h2>3. A price ceiling</h2><span class="badge badge-info">STORY</span></header>
+          <p class="caption">The government caps the price. Does that push prices down, or give the programs a target to meet at?</p>
+          <div class="panel-body placeholder">Animation coming soon</div>
+        </article>
+      </div>
+
+      <p class="next">Press <kbd>F2</kbd> or <a href="#live">open the live simulator</a> to try it yourself.</p>
+    </section>
+
+    <!-- ===================================================== F2 LIVE -->
+    <section class="page" id="page-live" data-title="Live" hidden>
+      <div class="grid grid-live">
+        <article class="panel span-chart">
+          <header class="panel-head"><h2>Price chart</h2><span class="badge badge-live">LIVE</span></header>
+          <p class="caption">Both firms' prices round by round, with the competitive price, monopoly price and ceiling marked.</p>
+          <div class="panel-body placeholder tall">Price chart coming soon</div>
+        </article>
+
+        <article class="panel">
+          <header class="panel-head"><h2>Controls</h2><span class="badge badge-live">LIVE</span></header>
+          <p class="caption">Choose a ceiling, then start, pause or reset the two learning programs.</p>
+          <div class="panel-body placeholder">
+            <dl class="control-list">
+              <div><dt>Price ceiling</dt><dd>&mdash;</dd></div>
+              <div><dt>Play / pause</dt><dd>&mdash;</dd></div>
+              <div><dt>Reset</dt><dd>&mdash;</dd></div>
+              <div><dt>Speed</dt><dd>&mdash;</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="panel">
+          <header class="panel-head"><h2>Force a price cut</h2><span class="badge badge-live">LIVE</span></header>
+          <p class="caption">Once prices settle, make one firm cut its price and watch how its rival responds.</p>
+          <div class="panel-body placeholder">Available once prices settle</div>
+        </article>
+
+        <article class="panel">
+          <header class="panel-head"><h2>Exploration</h2><span class="badge badge-live">LIVE</span></header>
+          <p class="caption">How often the programs still try random prices. It drains as learning takes over.</p>
+          <div class="panel-body placeholder"><div class="meter" aria-hidden="true"><span style="width:100%"></span></div></div>
+        </article>
+
+        <article class="panel span-feed">
+          <header class="panel-head"><h2>Event feed</h2><span class="badge badge-live">LIVE</span></header>
+          <p class="caption">Key moments, with the round they happened in.</p>
+          <ol class="panel-body feed">
+            <li><span class="feed-round">R0</span>Simulator not running yet.</li>
+          </ol>
+        </article>
+      </div>
+      <p class="honesty">Live runs happen in your browser and are a single random outcome each. The article's results come from 1,000 runs per setting.</p>
+    </section>
+
+    <!-- ===================================================== F3 REPLAY -->
+    <section class="page" id="page-replay" data-title="Replay" hidden>
+      <div class="grid grid-two">
+        <article class="panel">
+          <header class="panel-head"><h2>Choose a run</h2><span class="badge badge-real">REAL DATA</span></header>
+          <p class="caption">Pick a ceiling level and one of the runs saved from the experiments.</p>
+          <div class="panel-body placeholder">Run list coming after the experiments</div>
+        </article>
+        <article class="panel span-chart">
+          <header class="panel-head"><h2>Replay</h2><span class="badge badge-real">REAL DATA</span></header>
+          <p class="caption">A timelapse of a real run, from the first round until prices settle.</p>
+          <div class="panel-body placeholder tall">Replay chart coming soon</div>
+          <div class="range-buttons" aria-hidden="true"><span>1K</span><span>10K</span><span>100K</span><span>ALL</span></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================== F4 RESULTS -->
+    <section class="page" id="page-results" data-title="Results" hidden>
+      <div class="grid grid-two">
+        <article class="panel span-chart">
+          <header class="panel-head"><h2>Main result</h2><span class="badge badge-real">REAL DATA</span></header>
+          <p class="caption">How much the programs collude at each ceiling level, with and without memory.</p>
+          <div class="panel-body placeholder tall">Figure coming after the experiments</div>
+        </article>
+        <article class="panel">
+          <header class="panel-head"><h2>Where prices settle</h2><span class="badge badge-real">REAL DATA</span></header>
+          <p class="caption">How many runs end at each price. Bunching at the ceiling would suggest a meeting point.</p>
+          <div class="panel-body placeholder">Histogram coming after the experiments</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================== F5 INFO -->
+    <section class="page page-spacious" id="page-info" data-title="Info" hidden>
+      <h1>About this simulator</h1>
+
+      <h2 id="settings">1. Settings guide</h2>
+      <p>Each control will appear here with a short description. Defaults match the article's baseline, from Calvano et al. (2020).</p>
+      <div class="card-grid">
+        <div class="card"><h3>Price ceiling</h3><p>The highest price either firm may charge. Prices above it are removed from both programs' choices. Default: none.</p></div>
+        <div class="card"><h3>Play and pause</h3><p>Starts or freezes the simulation without losing progress.</p></div>
+        <div class="card"><h3>Reset</h3><p>Wipes both programs' memory and starts learning from scratch.</p></div>
+        <div class="card"><h3>Speed</h3><p>How many rounds pass between redraws. The programs still play every round.</p></div>
+        <div class="card"><h3>Force a price cut</h3><p>Makes one firm cut its price for one round, then shows how its rival responds.</p></div>
+        <div class="card"><h3>Theme</h3><p>Switches between the dark terminal look and a light version.</p></div>
+      </div>
+
+      <h2 id="model">2. How the model works</h2>
+      <p>Two identical firms sell similar products. Each round both pick one of 15 prices, and customers split between them, with the cheaper firm winning more customers, but not all. Each firm's pricing program is a <em>Q-learning agent</em>: it keeps a score for every price in every situation, tries random prices at first, and gradually settles on the prices that earned the most over time.</p>
+      <p>The full explanation, the article and the code are linked from the <a href="https://github.com/hsfhmmni/price-ceiling-collusion">project repository</a>.</p>
+
+      <h2 id="device">3. What you need to run it</h2>
+      <ul>
+        <li><strong>Browser:</strong> any up-to-date Chrome, Edge, Firefox or Safari, with JavaScript on.</li>
+        <li><strong>Device:</strong> works on phones, tablets and laptops; a laptop is best for the dense pages.</li>
+        <li><strong>Internet:</strong> only to load the page. No account, no installation, and no personal data collected.</li>
+      </ul>
+
+      <h2 id="about">4. About</h2>
+      <ul>
+        <li><strong>Who built it:</strong> Hasif Hammani, a pre-university student, as the companion to a research article on price ceilings and algorithmic collusion.</li>
+        <li><strong>Credits:</strong> the market model and settings come from Calvano, Calzolari, Denicolò and Pastorello (2020), <em>American Economic Review</em> 110(10). Code is MIT-licensed; text and figures are CC BY 4.0.</li>
+      </ul>
+    </section>
   </main>
+
+  <script src="js/ui.js"></script>
 </body>
 </html>
