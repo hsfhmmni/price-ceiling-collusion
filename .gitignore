@@ -1,8 +1,5 @@
 # ---------- Secrets: never commit these ----------
-kaggle.json
-.kaggle/
 access_token
-KAGGLE_API_TOKEN*
 .env
 .env.*
 *.env

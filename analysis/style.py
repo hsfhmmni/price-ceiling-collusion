@@ -9,7 +9,7 @@ type second, from colour-blind-safe candidates, and checked with
 style or marker, so colour is never the only cue. The website uses the same hues.
 
 Fonts: Cambria for text and Cambria-style maths (via matplotlib's mathtext, e.g. $p_N$,
-$\\Delta_c$) when Cambria is installed (Windows, Office). Elsewhere (Kaggle, Colab, Linux)
+$\\Delta_c$) when Cambria is installed (Windows, Office). Elsewhere (Colab, Linux)
 it falls back to STIX, a free Times-like maths font bundled with matplotlib, so figures still
 draw correctly. Cambria is a Microsoft font and is not shipped with this repository.
 """

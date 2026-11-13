@@ -8,14 +8,14 @@ Usage
     python -m experiments.run baseline --runs 200          # smaller pilot
     python -m experiments.run status baseline              # how many batches are finished
     python -m experiments.run combine baseline             # merge batches into runs.csv + summary.csv
-    python -m experiments.run baseline --out /kaggle/working/results   # on Kaggle
+    python -m experiments.run baseline --out /content/drive/MyDrive/price-ceiling-collusion/results   # on Colab
 
 How resuming works (decision 11 Nov 2026)
 -----------------------------------------
 Runs are split into batches of ``experiment.batch_size`` (50). Each batch is written to its own
 files the moment it finishes, using a temporary name that is renamed at the end, so a batch file
 either exists complete or not at all. Starting the same command again skips every batch whose
-file exists. A small manifest records the plan (runs, batch size, settings, seed, model settings);
+file exists (on Colab the files go to Google Drive, so they survive a disconnect). A small manifest records the plan (runs, batch size, settings, seed, model settings);
 if it does not match, the runner stops instead of mixing incompatible results.
 
 Seeds: run i always uses ``base_seed + i``, at every setting.

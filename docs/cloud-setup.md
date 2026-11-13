@@ -1,13 +1,15 @@
-# Running the project in the cloud: Kaggle and Google Colab
+# Running the project in the cloud: Google Colab
 
-This project does no heavy computing on a personal computer. Two free cloud services do it instead:
+This project does no heavy computing on a personal computer. **Google Colab** runs everything that takes longer than about a minute: the full experiments and the quick-start notebook. (Kaggle was dropped from the plan on 13 November 2026; see the decision log.)
 
-| Service | Used for | Free allowance |
+| What | Where | Time |
 |---|---|---|
-| **Kaggle Notebooks** | The full experiments | 4 processor cores, sessions of up to 12 hours |
-| **Google Colab** | The quick-start notebook | A few hours per session; stops when idle |
+| Full experiments (28,000 runs) | `experiments/colab/run_experiments.ipynb` | about 35–45 minutes on Colab's free 2-core machine |
+| Quick start | `notebooks/quickstart_colab.ipynb` | minutes (content coming) |
 
-**The repository is currently private** (decided 13 November 2026). A private repository can only be downloaded by someone signed in with access, so each cloud notebook needs a **read-only key** to fetch the code. This guide shows how to make one key that can only *read* this one repository, and where to keep it so it never appears in a file or a chat.
+Colab is free, needs only a Google account, and needs **no phone verification**.
+
+**The repository is private** (decided 13 November 2026), so Colab needs a **read-only key** to download the code. Part 0 makes one key that can only *read* this one repository; Part 1 stores it where it never appears in a file or a chat.
 
 ---
 
@@ -15,100 +17,62 @@ This project does no heavy computing on a personal computer. Two free cloud serv
 
 GitHub calls this a *fine-grained personal access token*.
 
-1. On GitHub, open your profile picture → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+1. On GitHub: profile picture → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
 2. Fill in:
-   - **Name:** `cloud-read-price-ceiling`
-   - **Expiration:** the shortest that covers your work, for example 60 days (past 2 January).
+   - **Name:** `colab-read-price-ceiling`
+   - **Expiration:** 60 days (past 2 January).
    - **Repository access:** *Only select repositories* → `price-ceiling-collusion`.
    - **Permissions → Repository permissions → Contents:** *Read-only*. Leave everything else as *No access*.
-3. Click **Generate token**. GitHub shows it **once**. Do not save it in a file, a note or a chat. Go straight to Part 1 or 2 and paste it into the service's **Secrets** panel.
+3. Click **Generate token**. GitHub shows it **once**. Do not save it in a file, a note or a chat: go straight to Part 1 and paste it into Colab's Secrets panel.
 
-If you lose it, just make a new one. If it is ever exposed, go back to the same page and click **Delete** (or **Revoke**). Because it can only read one repository, the worst a leaked copy can do is read your code.
-
----
-
-## Part 1. Google Colab (quick start)
-
-**Store the key once:** in any Colab notebook, click the **key icon** (Secrets) in the left sidebar → **Add new secret** → Name `GITHUB_TOKEN`, Value = the key → switch on **Notebook access**.
-
-**Open the quick-start notebook:** Colab → **File → Open notebook → GitHub** tab → tick **Include private repos** → sign in to GitHub when asked → choose `hsfhmmni/price-ceiling-collusion` → `notebooks/quickstart_colab.ipynb`.
-
-The notebook's first cell will download the code using the stored key, without printing it:
-
-```python
-from google.colab import userdata
-token = userdata.get("GITHUB_TOKEN")
-!git clone -q https://x-access-token:{token}@github.com/hsfhmmni/price-ceiling-collusion.git
-%cd price-ceiling-collusion
-!git remote set-url origin https://github.com/hsfhmmni/price-ceiling-collusion.git
-!pip install -q -r requirements.txt
-```
-
-The `set-url` line removes the key from the downloaded copy's settings straight away.
-
-**Note:** the README's *Open in Colab* button only works for people who have access to the repository while it is private.
+If you lose it, make a new one. If it is ever exposed, **Delete** it on the same GitHub page. It can only read your code, so a leaked copy cannot change anything.
 
 ---
 
-## Part 2. Kaggle (full experiments)
+## Part 1. Store the key in Colab (once)
 
-### One-time account setup
+1. Open <https://colab.research.google.com> and sign in with your Google account.
+2. Open any notebook, then click the **key icon** (Secrets) in the left sidebar.
+3. **Add new secret** → Name `GITHUB_TOKEN`, Value = the key → switch **Notebook access** on.
 
-1. Sign in at <https://www.kaggle.com>.
-2. **Verify your phone number** under *Settings*. Kaggle only lets notebooks use the internet after phone verification.
-
-### Store the key in Kaggle
-
-In a Kaggle notebook: **Add-ons → Secrets → Add a new secret** → Label `GITHUB_TOKEN`, Value = the key → tick the box to **attach it to this notebook**.
-
-### Running an experiment
-
-1. *Create → New Notebook*. In the right-hand panel set **Accelerator: None** (the model runs on processor cores), **Internet: On**, **Persistence: Files only**.
-2. First cell:
-
-   ```python
-   from kaggle_secrets import UserSecretsClient
-   token = UserSecretsClient().get_secret("GITHUB_TOKEN")
-   !git clone -q https://x-access-token:{token}@github.com/hsfhmmni/price-ceiling-collusion.git
-   %cd price-ceiling-collusion
-   !git remote set-url origin https://github.com/hsfhmmni/price-ceiling-collusion.git
-   !pip install -q -r requirements.txt
-   ```
-
-3. Run the experiments with the ready-made notebook `experiments/kaggle/run_experiments.ipynb` (steps in `experiments/kaggle/README.md`), or by hand:
-
-   ```python
-   !python -m experiments.run baseline --out /kaggle/working/results
-   !python -m experiments.run combine baseline --out /kaggle/working/results
-   ```
-
-4. For long runs, click **Save Version → Save & Run All (Commit)**. It runs in the background, so you can close the browser. Anything written to `/kaggle/working/` appears in the version's **Output** tab.
-5. Download the output and commit the result summaries to `results/` from your own computer.
-
-**Sharing a Kaggle notebook:** Kaggle never shares secret values, even if you make a notebook public, but keep experiment notebooks **private** anyway.
-
-**If a session stops:** the experiment runner saves after every batch and records finished runs. Start a new session and run the same command; it continues where it stopped.
-
-### Optional: controlling Kaggle from your computer
-
-Only needed if we later send notebooks to Kaggle from the command line. Use Kaggle's browser sign-in, which saves the login in your home folder (`C:\Users\<you>\.kaggle\`), outside the project:
-
-```bash
-.venv\Scripts\kaggle auth login
-```
-
-The project's `.gitignore` blocks `kaggle.json`, `access_token`, `.env` and files with "token" or "secret" in their names, as a safety net.
+Colab keeps secrets with your Google account, so every notebook you open can use the key after you switch on its notebook access.
 
 ---
 
-## Where results go
+## Part 2. Run the experiments
 
-```
-Kaggle run  ──►  Output tab  ──►  download  ──►  results/ on your computer  ──►  git commit + push
-```
+1. **Open the notebook.** Either:
+   - Colab → **File → Open notebook → GitHub** tab → tick **Include private repos** → sign in to GitHub if asked → choose `hsfhmmni/price-ceiling-collusion` → `experiments/colab/run_experiments.ipynb`; or
+   - Colab → **File → Upload notebook** → choose `experiments/colab/run_experiments.ipynb` from your computer.
+2. **Runtime → Change runtime type → CPU.** A graphics card does not help this model.
+3. In the key panel, make sure `GITHUB_TOKEN` has **Notebook access** on for this notebook.
+4. Run the cells in order:
+   1. **Connect Google Drive.** Colab asks for permission; allow it. Results are saved in `MyDrive/price-ceiling-collusion/results/`.
+   2. **Download the code** using the key. The key is never printed and is removed from the downloaded copy's settings straight away.
+   3. **Quick check** (seconds): the model still matches the paper.
+   4. **Timed pilot** (about a minute): prints an estimate for all 28,000 runs.
+   5. **Full experiments**: about 35–45 minutes. **Keep the browser tab open.**
+   6. **Status check**: confirms every batch finished.
 
-Results flow back through your own computer, so the cloud key only ever needs to **read**. Large raw files stay out of Git (see `.gitignore`); only summaries and the seeds used are committed.
+**If Colab disconnects:** reconnect, run cells 1 and 2 again, then cell 5. Every finished batch of 50 runs is already in your Drive and is skipped.
+
+## Part 3. Bring the results home
+
+The results are in Google Drive: `MyDrive/price-ceiling-collusion/results/<experiment>/`.
+
+1. From each experiment folder (`baseline`, `ceiling_sweep`, `memoryless`), download `runs.csv` and `summary.csv`.
+2. Put them in the project at `results/<experiment>/`.
+3. Commit those two files per experiment. The raw files (`raw/`, `batches/`, `manifest.json`) stay in Drive; `.gitignore` keeps them out of Git, and they can be recreated exactly from the seeds.
+
+---
+
+## Keys: the rules
+
+- The only key this project uses is the **read-only GitHub key**, kept in Colab's Secrets panel.
+- Never put a key in the project folder, a notebook cell, an issue or a chat.
+- `.gitignore` blocks files named like keys (`.env`, `access_token`, anything with "token" or "secret" in the name) as a safety net.
+- **If a key is ever exposed:** delete it on GitHub and make a new one. Deleting a committed file does not remove it from Git history, so deleting the key itself is the real fix.
 
 ## When the repository becomes public again
 
-Delete the GitHub key (Part 0), remove `GITHUB_TOKEN` from the Colab and Kaggle Secrets, and go back to a plain `git clone https://github.com/hsfhmmni/price-ceiling-collusion.git`.
+Delete the GitHub key (Part 0), remove `GITHUB_TOKEN` from Colab's Secrets, and download the code with a plain `git clone https://github.com/hsfhmmni/price-ceiling-collusion.git`.

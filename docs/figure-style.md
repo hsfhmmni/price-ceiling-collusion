@@ -35,7 +35,7 @@ Colour-blindness check (CIELAB difference; above 20 is easy to tell apart): ever
 
 | Element | Choice |
 |---|---|
-| Font | **Cambria** for text and **Cambria-style maths** (matplotlib mathtext: $p_N$, $p_M$, $\bar{p}$, $\Delta_c$) when Cambria is installed (Windows, Office). On Kaggle, Colab and Linux it falls back automatically to **STIX**, a free Times-like maths font bundled with matplotlib. Cambria is a Microsoft font and is not shipped in this repository. Titles 12.5 pt bold, subtitles 9.5 pt italic, labels 8.5–9 pt |
+| Font | **Cambria** for text and **Cambria-style maths** (matplotlib mathtext: $p_N$, $p_M$, $\bar{p}$, $\Delta_c$) when Cambria is installed (Windows, Office). On Colab and Linux it falls back automatically to **STIX**, a free Times-like maths font bundled with matplotlib. Cambria is a Microsoft font and is not shipped in this repository. Titles 12.5 pt bold, subtitles 9.5 pt italic, labels 8.5–9 pt |
 | PDF output | Fonts embedded as real text (`pdf.fonttype = 42`), so labels stay searchable and editable |
 | Frame | Top and right spines off; y-grid only, very light |
 | Size | Single column 3.5 in wide, full width 7 in; `layout="constrained"` |

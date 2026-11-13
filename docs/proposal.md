@@ -2,7 +2,7 @@
 
 11 November 2026 · Hasif Hammani
 
-> Exported from the proposal document on 11 November 2026. The timeline chart is summarised as a table. Since then, the ceiling sweep has been refined to 14 settings; see [decisions.md](decisions.md).
+> Exported from the proposal document on 11 November 2026. Later change: Kaggle was dropped on 13 November 2026, and all cloud computing runs on Google Colab (see the decision log). The timeline chart is summarised as a table. Since then, the ceiling sweep has been refined to 14 settings; see [decisions.md](decisions.md).
 
 ## Summary
 

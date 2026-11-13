@@ -135,4 +135,4 @@ One row per run in `results/<experiment>/runs.parquet` (summaries committed, raw
 
 seed, ceiling index, memory, rounds, converged, cycle (as a short text string), cycle length, market price, per-firm average profit, Δ, Δ_c, at ceiling, below ceiling, and the punishment summary (tests, skipped, share paid off, average path).
 
-The greedy choices for every run (450 small numbers each) are kept in the raw files on Kaggle, so any punishment test can be redone. For Figure 3, two chosen runs also save their full price path (every 1,000th round).
+The greedy choices for every run (450 small numbers each) are kept in the raw files in Google Drive, so any punishment test can be redone. For Figure 3, the price path of a chosen run is recorded by rerunning its seed (0.1 seconds), so it is not stored.

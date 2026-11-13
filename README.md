@@ -4,7 +4,7 @@
 
 **Author:** Hasif Hammani
 
-> **Status (13 November 2026):** the market model and Q-learning agents are built and tested, and the **baseline replication checkpoint has passed**. Next: design fixes, the experiment runner, and the full experiments on Kaggle (5–21 December). See [docs/timeline.md](docs/timeline.md).
+> **Status (13 November 2026):** the market model and Q-learning agents are built and tested, and the **baseline replication checkpoint has passed**. Next: the full experiments on Google Colab. See [docs/timeline.md](docs/timeline.md).
 
 ## Progress so far
 
@@ -15,8 +15,8 @@
 | Baseline checkpoint | **Passed on 13 Nov.** Over 300 runs: average profit gain 0.858, average price 1.799, all runs converged. Schildknecht's (2026) independent replication reports 0.863 and 1.802. See [results/checkpoint_2026-11-13.md](results/checkpoint_2026-11-13.md) |
 | First pilots | Done. See [results/pilot_2026-11-12.md](results/pilot_2026-11-12.md) |
 | Website | Skeleton built: five pages, keyboard navigation, dark and light themes. Simulator not running yet. Not online while the repository is private |
-| Batch runner and Kaggle notebook | Done 13 Nov: resumable, parallel, tested |
-| Ceiling sweep, memoryless control, punishment tests | Ready to run on Kaggle |
+| Batch runner and Colab notebook | Done 13 Nov: resumable, parallel, tested |
+| Ceiling sweep, memoryless control, punishment tests | Ready to run on Colab |
 | Figures and article | Not started (22 Dec–1 Jan) |
 | Automatic tests | 62 tests, run on every upload |
 
@@ -36,7 +36,7 @@ Two outcomes are possible:
 |---|---|
 | `config/` | Every model setting, in one file (`baseline.yaml`) |
 | `model/` | The market, Q-learning agents, price ceiling, simulation and measurements, in Python |
-| `experiments/` | Scripts that run the four experiments in resumable batches, plus Kaggle notebooks |
+| `experiments/` | Scripts that run the four experiments in resumable batches, plus the Colab notebook that runs them |
 | `notebooks/` | A Google Colab quick-start that runs a small version in minutes and redraws figures |
 | `analysis/` | Code that redraws every article figure from saved results |
 | `results/` | Saved experiment summaries and the random seeds used; pilot and checkpoint reports |
@@ -49,7 +49,7 @@ Two outcomes are possible:
 
 **Quick start (no installation):** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/hsfhmmni/price-ceiling-collusion/blob/main/notebooks/quickstart_colab.ipynb) *(notebook content coming soon; while the repository is private, the button works only for people with access)*
 
-**Cloud setup:** how to run the project on Kaggle and Colab while the repository is private, and how to keep keys safe, is in [docs/cloud-setup.md](docs/cloud-setup.md).
+**Cloud setup:** how to run the project on Google Colab while the repository is private, and how to keep keys safe, is in [docs/cloud-setup.md](docs/cloud-setup.md).
 
 **On your own computer (light work only):**
 
@@ -64,7 +64,7 @@ python -m experiments.pilot --ceiling 9 --runs 200   # pilot under a ceiling
 python -m experiments.pilot --memory 0               # memoryless agents
 ```
 
-**Full experiments:** 28,000 runs in three experiments (baseline, ceiling sweep, memoryless control), run on Kaggle with the resumable batch runner:
+**Full experiments:** 28,000 runs in three experiments (baseline, ceiling sweep, memoryless control), run on Google Colab with the resumable batch runner:
 
 ```bash
 python -m experiments.run baseline            # or ceiling_sweep, memoryless
@@ -72,7 +72,7 @@ python -m experiments.run status baseline     # progress
 python -m experiments.run combine baseline    # results/baseline/runs.csv and summary.csv
 ```
 
-On Kaggle, use the notebook in [experiments/kaggle/](experiments/kaggle/README.md). If a session stops, the same command resumes from the last finished batch.
+On Colab, use [experiments/colab/run_experiments.ipynb](experiments/colab/run_experiments.ipynb), which saves every batch to Google Drive (steps in [docs/cloud-setup.md](docs/cloud-setup.md)). If a session stops, the same command resumes from the last finished batch.
 
 **Website:** plain HTML, CSS and JavaScript in `web/`, to be published with GitHub Pages. Publishing is paused while the repository is private. To preview it on your computer, run `python -m http.server 8765 --directory web` and open <http://localhost:8765>. Press F1–F5, or 1–5, to switch pages.
 
