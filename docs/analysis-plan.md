@@ -58,7 +58,7 @@ Computed by rule in `market.delta_c_status`, checked in this order:
 
 On the 15-price grid, both firms at grid point 1 and both at grid point 2 are one-shot competitive (Nash) outcomes (`market.grid_nash_indices`).
 
-## 6. Training effect: a named limitation (S4)
+## 6. Training effect: limitation and check (S4)
 
 A ceiling shrinks each agent's table of situations × prices:
 
@@ -66,7 +66,9 @@ A ceiling shrinks each agent's table of situations × prices:
 |---|---|---|---|---|---|---|---|
 | Q-table entries | 3,375 | 2,744 | 1,728 | 1,000 | 512 | 216 | 64 |
 
-The exploration schedule is the same at every ceiling, so each entry is practised more often under a low ceiling. More practice alone changes how much agents collude, so part of any ceiling effect at low ceilings may be a training effect. The article reports the table sizes and the rounds to converge per ceiling, and states this limitation. An optional targeted check (slower exploration at 3 ceilings to equalise practice per entry) is left to the author's choice, because it changes β.
+The exploration schedule is the same at every ceiling, so each entry is practised more often under a low ceiling. More practice alone changes how much agents collude, so part of any ceiling effect at low ceilings may be a training effect. The article reports the table sizes and the rounds to converge per ceiling, and states this limitation.
+
+**Training-effect check (experiment `training_check`, added 13 Nov).** At ceilings 7, 11 and 13, exploration fades *faster* so that every entry gets the same practice as with no ceiling: β_c = β × (entries with no ceiling) / (entries at the ceiling), for example β × 3,375 / 512 ≈ 6.6 β at ceiling 7. (A smaller table already gets more practice per entry, so equalising means less exploration, not more.) 3,000 extra runs, same seeds as the ceiling sweep. Each setting is compared with the same ceiling in the sweep: average price, profit, share below the ceiling and share at it. If they barely change, the training effect is small; if they move a lot, the article says the low-ceiling results partly reflect training. Ceiling 7 binds clearly; 11 and 13 are in the focal-point test zone.
 
 ## 7. Punishment test (S6)
 
@@ -80,7 +82,7 @@ Pilot check, 300 no-ceiling runs (13 Nov): 513 tests, 9 skipped, **5.6% paid off
 
 ## 8. Memoryless control
 
-Memoryless agents cannot punish, yet the pilot shows them pricing high (Δ = 0.96). The control is read as "high prices without a punishment strategy". Ceiling effects for memoryless agents are compared as **changes from their own no-ceiling level**, not as levels.
+Memoryless agents cannot punish, yet the pilot shows them pricing high (Δ = 0.96). The control is read as "high prices without a punishment strategy". Ceiling effects for memoryless agents are compared as **changes from their own no-ceiling level**, not as levels. The runner's `summary.csv` has `market_price_change` and `profit_mean_change` columns for this: each setting's mean minus the same agents' no-ceiling mean (tested). The ceiling sweep has no no-ceiling row of its own, so its changes are taken from the baseline experiment.
 
 ## 9. Website data (S10)
 

@@ -20,3 +20,14 @@ Checked on 11 November 2026. Recheck the novelty question (has anyone published 
    Standard textbook for Q-learning.
 9. llmarket (2026). An open-source market simulation toolkit.
    Lists Calvano-style agents and price regulation among its features; check before submission whether results under a cap have been published with it.
+
+## Related work (added 13 November 2026, each checked against the journal's page)
+
+10. Klein, T. (2021). Autonomous Algorithmic Collusion: Q-Learning under Sequential Pricing. *RAND Journal of Economics*, 52(3), 538–558. doi:10.1111/1756-2171.12383.
+    Q-learning agents that take turns setting prices also learn to price above the competitive level.
+11. Asker, J., Fershtman, C. and Pakes, A. (2022). Artificial Intelligence, Algorithm Design, and Pricing. *AEA Papers and Proceedings*, 112, 452–456. doi:10.1257/pandp.20221059.
+    Shows that how the learning program is designed changes prices a lot, a reminder that results depend on design choices.
+12. Abada, I. and Lambin, X. (2023). Artificial Intelligence: Can Seemingly Collusive Outcomes Be Avoided? *Management Science*, 69(9), 5042–5065. doi:10.1287/mnsc.2022.4623.
+    Finds that high prices can come from incomplete exploration rather than true collusion; relevant to why memoryless agents also price high here.
+13. Johnson, J. P., Rhodes, A. and Wildenbeest, M. (2023). Platform Design When Sellers Use Pricing Algorithms. *Econometrica*, 91(5), 1841–1879. doi:10.3982/ECTA19978.
+    A policy angle: a marketplace's rules can reduce algorithmic collusion, as a ceiling might.

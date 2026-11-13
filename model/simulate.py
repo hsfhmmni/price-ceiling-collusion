@@ -78,17 +78,22 @@ def find_cycle(greedy: np.ndarray, start_state: int, m: int, memory_k: int) -> n
 
 def run_one(setup: Setup, seed: int, ceiling_index: int | None = None,
             memory_k: int | None = None, record_every: int = 0,
-            max_windows: int = 10_000) -> RunResult:
-    """One run. With record_every > 0, also keeps the price path (window averages, as prices)."""
+            max_windows: int = 10_000, beta: float | None = None) -> RunResult:
+    """One run. With record_every > 0, also keeps the price path (window averages, as prices).
+
+    ``beta`` overrides the exploration decay from the config (used only by the
+    training-effect check, docs/analysis-plan.md section 6).
+    """
     cfg = setup.cfg
     a = cfg["agents"]
     k = a["memory_k"] if memory_k is None else memory_k
+    beta = a["beta"] if beta is None else beta
     n_allowed = ceiling.n_allowed(ceiling_index, setup.m)
     sums = np.zeros((max_windows if record_every > 0 else 0, 2), dtype=np.int64)
 
     _, greedy, rounds, converged, last_state = agent.learn_recorded(
         setup.profits, n_allowed, k,
-        a["alpha"], a["delta"], a["beta"],
+        a["alpha"], a["delta"], beta,
         cfg["convergence"]["stable_rounds"], cfg["convergence"]["max_rounds"],
         seed, sums, record_every,
     )

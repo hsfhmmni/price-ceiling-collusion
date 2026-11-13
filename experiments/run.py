@@ -51,7 +51,7 @@ CONFIG_DIR = ROOT / "experiments" / "configs"
 DEFAULT_OUT = ROOT / "results"
 
 FIELDS = [
-    "experiment", "ceiling", "ceiling_price", "memory", "run", "seed", "rounds", "converged",
+    "experiment", "ceiling", "ceiling_price", "memory", "beta", "run", "seed", "rounds", "converged",
     "cycle_length", "cycle", "market_price", "profit_a", "profit_b", "profit_mean",
     "delta", "delta_c", "delta_c_status", "at_ceiling", "below_ceiling",
     "punish_tests", "punish_skipped", "punish_paid_off",
@@ -80,8 +80,26 @@ def settings(exp: dict, cfg: dict) -> list[tuple[int | None, int]]:
     return [(c, int(k)) for k in exp.get("memory", []) for c in ceilings]
 
 
-def tag(c: int | None, k: int) -> str:
-    return f"c{'none' if c is None else f'{c:02d}'}_k{k}"
+def equal_practice_beta(cfg: dict, c: int | None, k: int) -> float:
+    """Exploration decay giving each Q-table entry the same practice as with no ceiling.
+
+    Exploration lasts about 1/beta rounds, spread over the agent's table entries. A ceiling
+    shrinks the table, so to keep practice per entry equal, exploration must fade FASTER:
+        beta_c = beta * (entries with no ceiling) / (entries under the ceiling).
+    """
+    m = cfg["price_grid"]["m"]
+    return cfg["agents"]["beta"] * market.q_entries(None, m, k) / market.q_entries(c, m, k)
+
+
+def beta_for(exp: dict, cfg: dict, c: int | None, k: int) -> float:
+    if exp.get("beta") == "equal_practice":
+        return equal_practice_beta(cfg, c, k)
+    return float(cfg["agents"]["beta"])
+
+
+def tag(c: int | None, k: int, exp: dict | None = None) -> str:
+    base = f"c{'none' if c is None else f'{c:02d}'}_k{k}"
+    return base + ("_eqp" if exp and exp.get("beta") == "equal_practice" else "")
 
 
 def batches(n_runs: int, batch_size: int) -> list[tuple[int, int, int]]:
@@ -94,7 +112,8 @@ def _plan(exp: dict, cfg: dict, n_runs: int, batch_size: int) -> dict:
     return {
         "experiment": exp["name"], "n_runs": n_runs, "batch_size": batch_size,
         "base_seed": cfg["experiment"]["base_seed"],
-        "settings": [tag(c, k) for c, k in settings(exp, cfg)],
+        "settings": [tag(c, k, exp) for c, k in settings(exp, cfg)],
+        "beta": [beta_for(exp, cfg, c, k) for c, k in settings(exp, cfg)],
         "model_settings_hash": digest,
     }
 
@@ -108,7 +127,8 @@ def _init_worker(cfg: dict) -> None:
     _SETUP = simulate.Setup.from_config(cfg)
 
 
-def summarise(run: simulate.RunResult, setup: simulate.Setup, experiment: str, run_index: int) -> dict:
+def summarise(run: simulate.RunResult, setup: simulate.Setup, experiment: str, run_index: int,
+              beta: float | None = None) -> dict:
     cfg, b, g = setup.cfg, setup.bench, setup.bench.grid
     c = run.ceiling_index
     pi = run.avg_profit
@@ -120,6 +140,7 @@ def summarise(run: simulate.RunResult, setup: simulate.Setup, experiment: str, r
         "ceiling": "none" if c is None else c,
         "ceiling_price": "" if c is None else round(float(g[c]), 6),
         "memory": run.memory_k,
+        "beta": float(cfg["agents"]["beta"] if beta is None else beta),
         "run": run_index,
         "seed": run.seed,
         "rounds": run.rounds,
@@ -158,23 +179,23 @@ def _atomic_write_npz(path: Path, **arrays) -> None:
 
 def run_batch(job: tuple) -> tuple[str, int, int, float]:
     """Run one batch and write its two files. Returns (setting tag, batch, runs, seconds)."""
-    experiment, c, k, b, start, stop, out_dir = job
+    experiment, c, k, beta, name_tag, b, start, stop, out_dir = job
     setup = _SETUP
     base = setup.cfg["experiment"]["base_seed"]
     t0 = time.perf_counter()
     rows, greedy, seeds, rounds = [], [], [], []
     for i in range(start, stop):
-        r = simulate.run_one(setup, base + i, c, k)
-        rows.append(summarise(r, setup, experiment, i))
+        r = simulate.run_one(setup, base + i, c, k, beta=beta)
+        rows.append(summarise(r, setup, experiment, i, beta))
         greedy.append(r.greedy)
         seeds.append(r.seed)
         rounds.append(r.rounds)
-    name = f"{tag(c, k)}_b{b:04d}"
+    name = f"{name_tag}_b{b:04d}"
     out = Path(out_dir)
     _atomic_write_npz(out / "raw" / f"{name}.npz", seeds=np.array(seeds), rounds=np.array(rounds),
                       greedy=np.stack(greedy).astype(np.int8))
     _atomic_write_csv(out / "batches" / f"{name}.csv", rows)     # written last: marks the batch done
-    return tag(c, k), b, stop - start, time.perf_counter() - t0
+    return name_tag, b, stop - start, time.perf_counter() - t0
 
 
 # --------------------------------------------------------------------------- whole experiment
@@ -201,11 +222,12 @@ def run_experiment(exp: dict, out_root: Path = DEFAULT_OUT, n_runs: int | None =
 
     jobs, skipped = [], 0
     for c, k in settings(exp, cfg):
+        t, beta = tag(c, k, exp), beta_for(exp, cfg, c, k)
         for b, s, e in batches(n_runs, batch_size):
-            if (out / "batches" / f"{tag(c, k)}_b{b:04d}.csv").exists():
+            if (out / "batches" / f"{t}_b{b:04d}.csv").exists():
                 skipped += 1
             else:
-                jobs.append((exp["name"], c, k, b, s, e, str(out)))
+                jobs.append((exp["name"], c, k, beta, t, b, s, e, str(out)))
     total = len(jobs) + skipped
     if not quiet:
         print(f"{exp['name']}: {total} batches planned, {skipped} already done, "
@@ -280,6 +302,14 @@ def combine(exp: dict, out_root: Path = DEFAULT_OUT, quiet: bool = False):
         row["punish_paid_off_share"] = "" if paid.isna().all() else round(paid.mean(), 4)
         rows.append(row)
     summary = pd.DataFrame(rows)
+    # Changes from the same agents' own no-ceiling level (analysis plan, section 8): memoryless and
+    # memory-1 agents start from different levels, so ceilings are compared by how much they move each.
+    for col in ["market_price", "profit_mean"]:
+        summary[f"{col}_change"] = np.nan                  # left empty when there is no no-ceiling row
+        for k, d in summary.groupby("memory"):
+            none = d[d["ceiling"].astype(str) == "none"]
+            if len(none):
+                summary.loc[d.index, f"{col}_change"] = (d[f"{col}_mean"] - none[f"{col}_mean"].iloc[0]).round(5)
     summary.to_csv(out / "summary.csv", index=False)
     if not quiet:
         cols = ["ceiling", "memory", "runs", "converged_share", "market_price_mean", "profit_mean_mean",

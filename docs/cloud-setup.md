@@ -4,8 +4,8 @@ This project does no heavy computing on a personal computer. **Google Colab** ru
 
 | What | Where | Time |
 |---|---|---|
-| Full experiments (28,000 runs) | `experiments/colab/run_experiments.ipynb` | about 35–45 minutes on Colab's free 2-core machine |
-| Quick start | `notebooks/quickstart_colab.ipynb` | minutes (content coming) |
+| Full experiments (31,000 runs) | `experiments/colab/run_experiments.ipynb` | about 40–50 minutes on Colab's free 2-core machine |
+| Quick start | `notebooks/quickstart_colab.ipynb` | about a minute (20 runs at each of 4 settings, plus two figures) |
 
 ## How it fits together
 
@@ -32,14 +32,14 @@ Because the code comes from your own Drive, **no GitHub key is needed**, even th
    2. unpack the code and print which version it is;
    3. quick check that the model still matches the paper (seconds);
    4. timed pilot, which prints an estimate for all runs (about a minute);
-   5. full experiments (about 35–45 minutes);
+   5. full experiments (about 40–50 minutes);
    6. status check that every batch finished.
 
 **If Colab disconnects:** reconnect and choose **Runtime → Run all** again. Every finished batch of 50 runs is already in Drive and is skipped.
 
 ## Bring the results home
 
-1. In Drive, open `price-ceiling-collusion/results/`. Each experiment folder (`baseline`, `ceiling_sweep`, `memoryless`) contains `runs.csv` and `summary.csv`.
+1. In Drive, open `price-ceiling-collusion/results/`. Each experiment folder (`baseline`, `ceiling_sweep`, `memoryless`, `training_check`) contains `runs.csv` and `summary.csv`.
 2. Copy those two files per experiment into the project at `results/<experiment>/`, then commit them.
 3. The raw files (`raw/`, `batches/`, `manifest.json`) stay in Drive. `.gitignore` keeps them out of Git, and they can be recreated exactly from the seeds.
 

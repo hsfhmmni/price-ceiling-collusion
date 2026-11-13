@@ -1,0 +1,10 @@
+# Experiment 5: training-effect check (robustness, docs/analysis-plan.md section 6).
+# A ceiling shrinks each agent's Q-table, so with the same exploration schedule every entry
+# gets more practice. Here exploration fades faster at each ceiling so that every entry gets the
+# same practice as with no ceiling: beta_c = beta x (entries, no ceiling) / (entries, ceiling).
+# Compare with the same ceilings in the ceiling sweep. If results barely change, the training
+# effect is small. Ceilings 7, 11, 13: one clearly binding, two in the focal-point test zone.
+name: training_check
+memory: [1]
+ceilings: [7, 11, 13]
+beta: equal_practice

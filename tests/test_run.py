@@ -27,6 +27,31 @@ def test_settings_from_config():
     assert R.settings(R.load_experiment("punishment"), CFG) == []
 
 
+def test_training_check_uses_equal_practice_beta():
+    exp = R.load_experiment("training_check")
+    assert R.settings(exp, CFG) == [(7, 1), (11, 1), (13, 1)]
+    beta = CFG["agents"]["beta"]
+    # entries: 3375 with no ceiling; 512 at 7; 1728 at 11; 2744 at 13
+    assert R.beta_for(exp, CFG, 7, 1) == pytest.approx(beta * 3375 / 512)
+    assert R.beta_for(exp, CFG, 11, 1) == pytest.approx(beta * 3375 / 1728)
+    assert R.beta_for(exp, CFG, 13, 1) == pytest.approx(beta * 3375 / 2744)
+    assert R.tag(7, 1, exp) == "c07_k1_eqp"
+    # ordinary experiments keep the config's beta and plain tags
+    sweep = R.load_experiment("ceiling_sweep")
+    assert R.beta_for(sweep, CFG, 7, 1) == beta and R.tag(7, 1, sweep) == "c07_k1"
+
+
+def test_faster_decay_means_shorter_runs(tmp_path):
+    exp = {"name": "eqp", "memory": [1], "ceilings": [7], "beta": "equal_practice"}
+    R.run_experiment(exp, tmp_path, n_runs=2, batch_size=2, workers=1, cfg=CFG, quiet=True)
+    runs, _ = R.combine(exp, tmp_path, quiet=True)
+    plain = R.run_experiment({"name": "plain", "memory": [1], "ceilings": [7]}, tmp_path,
+                             n_runs=2, batch_size=2, workers=1, cfg=CFG, quiet=True)
+    plain_runs, _ = R.combine({"name": "plain"}, tmp_path, quiet=True)
+    assert (runs["beta"] > plain_runs["beta"]).all()
+    assert runs["rounds"].mean() < plain_runs["rounds"].mean()
+
+
 def test_batches_cover_every_run_once():
     b = R.batches(1000, 50)
     assert len(b) == 20 and b[0] == (0, 0, 50) and b[-1] == (19, 950, 1000)
@@ -75,6 +100,16 @@ def test_results_match_a_direct_run(done):
     assert np.array_equal(raw["greedy"][0], direct.greedy)
     assert set(summary["ceiling"].astype(str)) == {"none", "11"}
     assert (out / "tiny" / "runs.csv").exists() and (out / "tiny" / "summary.csv").exists()
+
+
+def test_summary_reports_change_from_own_no_ceiling(done):
+    out, _ = done
+    s = pd.read_csv(out / "tiny" / "summary.csv")
+    none = s[s["ceiling"].astype(str) == "none"].iloc[0]
+    capped = s[s["ceiling"].astype(str) == "11"].iloc[0]
+    assert none["market_price_change"] == 0
+    assert capped["market_price_change"] == pytest.approx(capped["market_price_mean"] - none["market_price_mean"], abs=1e-5)
+    assert capped["profit_mean_change"] == pytest.approx(capped["profit_mean_mean"] - none["profit_mean_mean"], abs=1e-5)
 
 
 def test_summary_row_fields(done):
