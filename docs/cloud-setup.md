@@ -4,7 +4,7 @@ This project does no heavy computing on a personal computer. **Google Colab** ru
 
 | What | Where | Time |
 |---|---|---|
-| Full experiments (31,000 runs) | `experiments/colab/run_experiments.ipynb` | about 40–50 minutes on Colab's free 2-core machine |
+| Full experiments (62,000 runs) | `experiments/colab/run_experiments.ipynb` | about 1.5 hours on Colab's free 2-core machine |
 | Quick start | `notebooks/quickstart_colab.ipynb` | about a minute (20 runs at each of 4 settings, plus two figures) |
 
 ## How it fits together
@@ -32,7 +32,7 @@ Because the code comes from your own Drive, **no GitHub key is needed**, even th
    2. unpack the code and print which version it is;
    3. quick check that the model still matches the paper (seconds);
    4. timed pilot, which prints an estimate for all runs (about a minute);
-   5. full experiments (about 40–50 minutes);
+   5. full experiments (about 1.5 hours);
    6. status check that every batch finished.
 
 **If Colab disconnects:** reconnect and choose **Runtime → Run all** again. Every finished batch of 50 runs is already in Drive and is skipped.

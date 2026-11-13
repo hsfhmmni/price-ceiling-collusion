@@ -4,7 +4,7 @@ Collected on 13 November 2026 from published guides and gallery examples (source
 
 ## Seven rules for every figure
 
-1. **The title states the finding, not the topic.** "A ceiling at 1.85 pulls fewer runs below it than no ceiling does", not "Share below ceiling". The subtitle says what was run: "1,000 runs per setting, memory k = 1". (Rougier et al. rules 2 and 4; Economist style)
+1. **The title states the finding, not the topic.** "A ceiling at 1.85 pulls fewer runs below it than no ceiling does", not "Share below ceiling". The subtitle says what was run: "2,000 runs per setting, memory k = 1". (Rougier et al. rules 2 and 4; Economist style)
 2. **Label lines and points directly; avoid legends.** Put the name at the end of each line, or next to each dot, in the same colour. The reader never has to match colours to a key. (Python Graph Gallery dumbbell and line-label examples)
 3. **Grey for context, colour for the point.** Draw everything in light grey, then draw the one series that carries the message in colour. In small multiples, repeat the other panels' lines faintly in grey behind each panel's own line. (Python Graph Gallery "small multiple with highlights")
 4. **Strip the frame.** Remove the top and right spines, keep only faint horizontal gridlines, and keep only the ticks that matter. (Rougier et al. rules 5 and 8, "do not trust the defaults", "avoid chartjunk")

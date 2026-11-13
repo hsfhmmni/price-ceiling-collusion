@@ -64,7 +64,7 @@ python -m experiments.pilot --ceiling 9 --runs 200   # pilot under a ceiling
 python -m experiments.pilot --memory 0               # memoryless agents
 ```
 
-**Full experiments:** 31,000 runs in four experiments (baseline, ceiling sweep, memoryless control, training-effect check), run on Google Colab with the resumable batch runner:
+**Full experiments:** 62,000 runs (2,000 per setting) in four experiments (baseline, ceiling sweep, memoryless control, training-effect check), run on Google Colab with the resumable batch runner:
 
 ```bash
 python -m experiments.run baseline            # or ceiling_sweep, memoryless, training_check

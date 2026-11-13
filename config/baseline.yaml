@@ -27,7 +27,7 @@ convergence:
   max_rounds: 1000000000   # hard cap (1 billion rounds)
 
 experiment:
-  n_runs: 1000             # runs per setting (minimum 200 if computing time is short)
+  n_runs: 2000             # runs per setting (twice Calvano et al.; chosen 13 Nov before any results)
   batch_size: 50           # runs saved together, so a stopped cloud session can resume
   base_seed: 20261111      # run i uses seed base_seed + i
 

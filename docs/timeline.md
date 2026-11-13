@@ -9,7 +9,7 @@ Submission: **2 January 2027**. The baseline checkpoint, planned for 24 November
 | **24 Nov** | **Checkpoint** | Average Δ between 0.80 and 0.90 over ≥ 100 runs, compared with Schildknecht's replication | **Passed 13 Nov** (Δ = 0.858 over 300 runs) |
 | 19–21 Nov | Website skeleton (moved after the agent on 12 Nov) | Layout live on GitHub Pages | **Built 13 Nov**; offline while the repository is private (publishing paused) |
 | 13 Nov | Design fixes (S1–S7, S10), punishment test, resumable batch runner, Colab notebook, figure style | Everything needed to start the full experiments | **Done 13 Nov** |
-| from 14 Nov | Full experiments on Google Colab (about 40–50 minutes), then figures from real results | `runs.csv` and `summary.csv` for all four experiments in `results/` | To do |
+| from 14 Nov | Full experiments on Google Colab (about 1.5 hours), then figures from real results | `runs.csv` and `summary.csv` for all four experiments in `results/` | To do |
 | by 21 Dec | Minimum website, including the speed test for the JavaScript model | Minimum website works | To do |
 | 22–28 Dec | Figures and analysis (start the figure script on pilot data by 4 Dec) | `analysis/make_figures.py` redraws every figure | To do |
 | 29 Dec–1 Jan | Writing (draft the Method section while experiments run) | Article draft complete | To do |

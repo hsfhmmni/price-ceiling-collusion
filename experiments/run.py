@@ -2,8 +2,8 @@
 
 Usage
 -----
-    python -m experiments.run baseline                     # Experiment 1 (1,000 runs)
-    python -m experiments.run ceiling_sweep --workers 4    # Experiment 2 (13 ceilings x 1,000)
+    python -m experiments.run baseline                     # Experiment 1 (2,000 runs)
+    python -m experiments.run ceiling_sweep --workers 4    # Experiment 2 (13 ceilings x 2,000)
     python -m experiments.run memoryless                   # Experiment 3
     python -m experiments.run baseline --runs 200          # smaller pilot
     python -m experiments.run status baseline              # how many batches are finished
@@ -329,7 +329,7 @@ def main(argv: list[str] | None = None) -> None:
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("experiment", help="baseline, ceiling_sweep, memoryless, or a path to a .yaml file")
     p.add_argument("--out", default=str(DEFAULT_OUT), help="results folder (default: results/)")
-    p.add_argument("--runs", type=int, default=None, help="runs per setting (default: config, 1,000)")
+    p.add_argument("--runs", type=int, default=None, help="runs per setting (default: config, 2,000)")
     p.add_argument("--batch-size", type=int, default=None)
     p.add_argument("--workers", type=int, default=None, help="processes to use (default: all cores)")
     args = p.parse_args(argv)
