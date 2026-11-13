@@ -2,7 +2,7 @@
 
 11 November 2026 · Hasif Hammani
 
-> Exported from the proposal document on 11 November 2026. Later change: all cloud computing runs on Google Colab (see the decision log). The timeline chart is summarised as a table. Since then, the ceiling sweep has been refined to 14 settings; see [decisions.md](decisions.md).
+> Exported from the proposal document on 11 November 2026. Later change: all cloud computing runs on Google Colab (see the decision log). The timeline chart is summarised as a table.
 
 ## Summary
 
@@ -95,7 +95,7 @@ Here s is the current situation, a the price chosen, π the profit earned that r
 
 Each agent starts with Q-values set as if its rival picked prices at random, and the first round's prices are random. In round t, an agent explores (picks a random price) with probability e^(−βt), which starts at 1 and shrinks towards 0; otherwise it picks its best-known price, taking the lowest if two tie. A run ends when neither agent's best choices change for 100,000 rounds in a row, or after 1 billion rounds at most. Calvano et al.'s runs typically needed hundreds of thousands to a few million rounds.
 
-**Adding the ceiling.** Prices above the ceiling are removed from both agents' options; the 15 prices themselves never change. Removing is chosen over clipping (turning any higher price into the ceiling price, as Dhanda's unannounced cap did) because clipping makes several options land on the ceiling price. Random exploration would then hit that price more often, which alone could make prices bunch at the ceiling and be mistaken for a focal point. Because the prices are fixed, the possible ceilings are the price points themselves, about 12 between the competitive and monopoly prices.
+**Adding the ceiling.** Prices above the ceiling are removed from both agents' options; the 15 prices themselves never change. Removing is chosen over clipping (turning any higher price into the ceiling price, as Dhanda's unannounced cap did) because clipping makes several options land on the ceiling price. Random exploration would then hit that price more often, which alone could make prices bunch at the ceiling and be mistaken for a focal point. Because the prices are fixed, the possible ceilings are the price points themselves: 13 grid prices, from the one just below the competitive price to the one just above the monopoly price.
 
 **Benchmarks.** The competitive (Nash) price, where neither firm can gain by changing its price alone, is about 1.47. The monopoly price, which maximises the two firms' combined profit, is about 1.92. The 15 allowed prices run from about 1.43 to 1.97 in steps of about 0.04. Matching these numbers is the first check that the model is built correctly.
 
@@ -104,7 +104,7 @@ Each agent starts with Q-values set as if its rival picked prices at random, and
 Four experiments run in priority order. If time runs short, the later ones shrink first.
 
 1. **Baseline replication (checkpoint).** No ceiling, Calvano et al.'s settings. It passes if the average profit gain is close to their figure of about 0.85 and prices settle between the competitive and monopoly prices. Until this works, no ceiling results are trusted. It also shows which ceilings are binding.
-2. **Ceiling sweep (main result).** Every allowed price from the competitive price to the monopoly price is used as a ceiling, about 12 levels, plus no ceiling. This includes the prices closest to Dhanda's caps of 1.55 to 1.90, so the two studies can be compared directly. Target 1,000 runs per level, as in Calvano et al., with a minimum of 200 if computing time is short. Results are Δc and the ordinary profit gain with 95% confidence intervals (the range that very likely contains the true average), the share of runs that settle exactly at the ceiling, and how often runs fall into repeating price cycles instead of one steady price.
+2. **Ceiling sweep (main result).** Each of the 13 grid prices from just below the competitive price to just above the monopoly price is used as a ceiling, plus no ceiling: 14 settings in total. This includes the prices closest to Dhanda's caps of 1.55 to 1.90, so the two studies can be compared directly. Target 1,000 runs per level, as in Calvano et al., with a minimum of 200 if computing time is short. Results are Δc and the ordinary profit gain with 95% confidence intervals (the range that very likely contains the true average), the share of runs that settle exactly at the ceiling, and how often runs fall into repeating price cycles instead of one steady price.
 3. **Control with memoryless agents.** The same sweep with memory switched off, so each agent cannot see what happened last round. Without memory an agent cannot punish a price cut, so it cannot truly collude. If a ceiling raises prices for these agents too, the effect is mechanical, not coordination. This costs little computing time, because each agent has only one situation to learn.
 4. **Punishment tests.** At 4 to 5 ceiling levels, both binding and nonbinding, one agent is forced for one round to the price that earns it the most that round given its rival's price, staying within the ceiling. Both prices are then tracked for 15 rounds, for every run. For runs that cycle, the test starts from each point of the cycle. Retaliation followed by a return to high prices is the evidence of genuine collusion.
 
