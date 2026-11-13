@@ -90,7 +90,7 @@ Memoryless agents cannot punish, yet the pilot shows them pricing high (Δ = 0.9
 
 ## 10. Figures and tables (matplotlib)
 
-All figures are drawn by `analysis/make_figures.py` from the saved summaries in `results/`, so every new batch of results redraws them. The script is built first on **pilot data, by 4 December** (review item S8).
+All figures are drawn by `analysis/make_figures.py` from the saved summaries in `results/`, so every new batch of results redraws them. Concrete design choices for each figure, with sources, are in [figure-style.md](figure-style.md). The script is built first on **pilot data, by 4 December** (review item S8).
 
 ### Shared style (`analysis/style.py`)
 

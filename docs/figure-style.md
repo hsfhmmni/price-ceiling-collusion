@@ -1,0 +1,62 @@
+# Figure style guide: captivating but understandable
+
+Collected on 13 November 2026 from published guides and gallery examples (sources at the end). It turns the figure plan in [analysis-plan.md](analysis-plan.md) (section 10) into concrete matplotlib choices. The audience is a general reader, so **every figure makes one point, and says it in words.**
+
+## Seven rules for every figure
+
+1. **The title states the finding, not the topic.** "A ceiling at 1.85 pulls fewer runs below it than no ceiling does", not "Share below ceiling". The subtitle says what was run: "1,000 runs per setting, memory k = 1". (Rougier et al. rules 2 and 4; Economist style)
+2. **Label lines and points directly; avoid legends.** Put the name at the end of each line, or next to each dot, in the same colour. The reader never has to match colours to a key. (Python Graph Gallery dumbbell and line-label examples)
+3. **Grey for context, colour for the point.** Draw everything in light grey, then draw the one series that carries the message in colour. In small multiples, repeat the other panels' lines faintly in grey behind each panel's own line. (Python Graph Gallery "small multiple with highlights")
+4. **Strip the frame.** Remove the top and right spines, keep only faint horizontal gridlines, and keep only the ticks that matter. (Rougier et al. rules 5 and 8, "do not trust the defaults", "avoid chartjunk")
+5. **Annotate the moment that matters.** One arrow plus a short note ("rival punishes here", "most runs untouched by this ceiling") does more than a paragraph of caption. Use `ax.annotate` with a curved arrow.
+6. **Show uncertainty in a way people feel.** For a general audience, prefer **frequency framing**: "each dot = 10 runs". Use plain 95% intervals where figures are dense, and always say what the bars mean. Never ask readers to judge significance from overlapping bars. (Wilke, chapter 16)
+7. **Same colours everywhere.** The colours match the website, are colour-blind safe, and are always paired with a second cue (line style or marker shape).
+
+## Shared style (`analysis/style.py`)
+
+| Element | Choice |
+|---|---|
+| Firm A | Blue, solid line, filled circle |
+| Firm B | Orange, dashed line, filled square |
+| Competitive price p_N | Green, dotted line, labelled at the right edge |
+| Monopoly price p_M | Grey, dotted line, labelled at the right edge |
+| Ceiling | Red, dashed line |
+| Memory k = 1 / memoryless k = 0 | Filled marker / hollow marker |
+| Context | Light grey (`#BBBBBB`), drawn first, thin |
+| Font | matplotlib's built-in DejaVu Sans (same on every computer, Kaggle and Colab); 9–10 pt in the article |
+| Frame | Top and right spines off; y-grid only, very light |
+| Size | Single column 3.5 in wide, full width 7 in; `layout="constrained"` |
+| Output | PNG at 300 dpi + PDF into `figures/`; the same function draws both |
+| Footer | Small grey source line: experiment, runs, seeds |
+
+The blue/orange pair is the standard colour-blind-safe choice (the Okabe–Ito palette uses the same idea). The exact hex values will be checked with a colour-blindness simulator before submission.
+
+## Figure by figure
+
+| # | Figure | Inspiration | What makes it captivating | What keeps it understandable |
+|---|---|---|---|---|
+| 2 | **Market price line** | Number-line strip; lollipop chart | One horizontal price axis with all 15 grid prices as ticks. Above each ceiling, a lollipop whose height is its **binding share**, so the reader sees ceilings "biting" less as they rise | p_N and p_M labelled on the line; ceilings 1–3 marked with their Δ_c status in small grey text |
+| 3 | **One run over time** | Line chart with labels at line end | Two stacked panels (no ceiling / ceiling 11). A shaded band marks the period when agents still mostly explore; prices visibly settle as it fades | "Firm A" and "Firm B" written at the end of each line; one arrow: "prices settle here" |
+| 4 | **Main result** | Dot-and-interval plot; grey-context highlight | Average market price per ceiling as dots with 95% intervals, memory filled and memoryless hollow. The background behind ceilings 11–13 is lightly shaded and annotated "most runs untouched: the focal-point test" | A diagonal reference line shows "price = ceiling", so readers see at once where the ceiling forces prices down |
+| 5 | **Focal-point test (H1)** | Annotated dumbbell chart | One row per ceiling: grey dot = share of no-ceiling runs below that price, coloured dot = share under the ceiling, a line between. Green if the share fell (pulled up), red if it rose (pushed down). A star marks results that survive the Holm correction. Rows 11–13 in full colour, others in grey | The reader only has to ask "did the dot move left or right?"; every dot carries its percentage |
+| 6 | **Where prices settle** | Quantile dot plot (frequency framing); ridgeline | One row per setting (no ceiling, 9, 11, 13), sharing one price axis. **Each dot = 10 runs**, stacked at the price where those runs settled. The ceiling is a red tick on each row | Counting dots is natural; bunching at the red tick is visible without any statistics |
+| 7 | **Punishment response** | Small multiples with grey context | Four small panels (no ceiling, 9, 11, 13). Each shows the cheater (blue) and rival (orange) over 15 rounds; the no-ceiling response repeated in light grey behind the others for comparison | One arrow in the first panel, "rival punishes", one at "back to normal"; "share of cheats that paid off" printed in each panel |
+
+Supporting figures follow the same rules: S1 (rounds to converge) as box plots with the median labelled; S2 (memoryless change) as a dumbbell like Figure 5; S3 (cycle shares) as 100% stacked bars; S4 (did cheating pay?) as one dot per ceiling with its share.
+
+**For the website and presentations:** Wilke recommends *hypothetical outcome plots*, showing random equally likely outcomes one after another, for general audiences. The website's Replay page does this naturally by playing real saved runs one after another; a matplotlib animation of Figure 6 filling up dot by dot would do the same in a talk.
+
+## What we avoid
+
+- Legends that force colour-matching, 3-D effects, pie charts, dual y-axes, rainbow colour maps.
+- Bars for averages: a dot with an interval shows the same number with less ink, and does not imply the axis must start at zero.
+- Confidence "strips" and error-bar-overlap judgements (Wilke warns both mislead).
+- Extra packages just for styling. `highlight_text` (coloured words inside titles) is a nice optional extra, but everything above works with matplotlib alone.
+
+## Sources
+
+- Rougier, N. P., Droettboom, M. and Bourne, P. E. (2014). [Ten Simple Rules for Better Figures](https://pmc.ncbi.nlm.nih.gov/articles/PMC4161295/). *PLOS Computational Biology* 10(9).
+- Rougier, N. P. [*Scientific Visualization: Python + Matplotlib*](https://github.com/rougier/scientific-visualization-book). Free book with source code for every figure.
+- Wilke, C. O. [*Fundamentals of Data Visualization*, chapter 16: Visualizing uncertainty](https://clauswilke.com/dataviz/visualizing-uncertainty.html), and the [directory of visualizations](https://clauswilke.com/dataviz/directory-of-visualizations.html).
+- Python Graph Gallery: [dumbbell chart with custom annotations](https://python-graph-gallery.com/web-dumbell-chart/), [small multiples with highlights](https://python-graph-gallery.com/web-small-multiple-with-highlights), [line chart with labels at line end](https://python-graph-gallery.com/web-line-chart-with-labels-at-line-end), [ridgeline chart with annotation](https://python-graph-gallery.com/web-ridgeline-by-text/), [Economist-style line and area chart](https://python-graph-gallery.com/web-lineplots-and-area-chart-the-economist).
+- Ritz, R. [Making Economist-Style Plots in Matplotlib](https://towardsdatascience.com/making-economist-style-plots-in-matplotlib-e7de6d679739). *Towards Data Science*.
