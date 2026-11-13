@@ -84,7 +84,7 @@ def main() -> None:
 
     fig5, rows, adj = F.fig_focal_test(
         b, runs, CEILINGS, "In this sample, ceilings pushed more runs below them, not fewer",
-        "Did the ceiling pull runs UP? Fewer runs below the ceiling than without it (teal) would say yes; red means pushed down",
+        "Did the ceiling pull runs UP? Fewer runs below the ceiling than without it (indigo) would say yes; red means pushed down",
         src, sample=True)
     S.save(fig5, "fig5_focal_test", OUT)
     for (c, s0, s1), p in zip(rows, adj):

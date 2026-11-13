@@ -14,22 +14,24 @@ Collected on 13 November 2026 from published guides and gallery examples (source
 
 ## Shared style (`analysis/style.py`)
 
-Palette: **Paul Tol's colour-blind-safe "vibrant" scheme**, adapted (updated 13 Nov 2026). `python -m analysis.palette_check` simulates the three common kinds of colour blindness and prints how far apart each important pair stays; it also draws `figures/samples/palette.png`.
+Palette: **chosen for tritanopia (blue–yellow colour blindness) first, then every other vision type** (updated 13 Nov 2026, author's request). About 30 colour-blind-safe candidates from Paul Tol, Okabe–Ito and IBM were searched by computer for the set whose closest pair stays most distinct under simulated tritanopia, with two rules: no black (it clashes with text), and the ceiling stays red. `python -m analysis.palette_check` simulates the three common kinds of colour blindness, prints how far apart each important pair stays, and draws `figures/samples/palette.png`.
 
 | Element | Colour | Second cue |
 |---|---|---|
-| Firm A | Blue `#0077BB` | Solid line, filled circle |
-| Firm B | Orange `#EE7733` | Dashed line, filled square |
-| Competitive price $p_N$ | Teal `#009988` | Dotted line, labelled at the right edge |
+| Firm A | Blue `#648FFF` (IBM) | Solid line, filled circle |
+| Firm B | Rose `#CC79A7` (Okabe–Ito) | Dashed line, filled square |
+| Competitive price $p_N$ | Indigo `#332288` (Tol) | Dotted line, labelled at the right edge |
 | Monopoly price $p_M$ | Slate `#6E7B8B` | Dotted line, labelled at the right edge |
-| Ceiling $\bar{p}$ | Red `#CC3311` | **Dash-dot** line, so it never looks like Firm B's dashes |
-| Pulled up / pushed down (Figure 5) | Teal / red | Direction of the line |
+| Ceiling $\bar{p}$ | Red `#CC3311` (Tol) | **Dash-dot** line, so it never looks like Firm B's dashes |
+| Pulled up / pushed down (Figure 5) | Indigo / red | Direction of the line |
 | Context | Cool grey `#C3C8CF` | Drawn first, thin |
 | Text / secondary text | `#1E2328` / `#5B6470` | – |
 | Highlighted zone | Warm paper `#F3F0EA` | – |
 | Memory k = 1 / memoryless k = 0 | Same colour | Filled marker / hollow marker |
 
-Colour-blindness check (CIELAB difference, higher is easier; above 20 easy, 10–20 noticeable): every important pair stays at 13 or more in all four vision types. The two closest pairs, Firm B vs ceiling (16 under deuteranopia) and Firm A vs competitive (13 under tritanopia), also differ by line style.
+Colour-blindness check (CIELAB difference; above 20 is easy to tell apart): every important pair stays at **29.5 or more in all four vision types**, and the line pairs at **44 or more under tritanopia**. The previous palette's weakest pair was 13.3 (Firm A vs competitive, under tritanopia).
+
+**Layout rules** (13 Nov 2026): no text sits on a line or mark; reference labels live in the right margin; when two lines end together they share one label; notes such as $\Delta_c$ status use small numbered marks with a one-line key instead of cramped words; the smallest text is 8 pt.
 
 | Element | Choice |
 |---|---|

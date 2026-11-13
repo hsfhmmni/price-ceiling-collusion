@@ -3,7 +3,8 @@
 Rules: the title states the finding; label directly instead of legends; grey for context,
 colour for the point; no top/right frame; one annotation at the moment that matters.
 
-Colours: Paul Tol's colour-blind-safe "vibrant" scheme, adapted, and checked with
+Colours: chosen for tritanopia (blue-yellow colour blindness) first and every other vision
+type second, from colour-blind-safe candidates, and checked with
 `python -m analysis.palette_check`. Every pair that must be told apart also differs by line
 style or marker, so colour is never the only cue. The website uses the same hues.
 
@@ -21,11 +22,13 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager
 
 # ---------------------------------------------------------------- colours
-FIRM_A = "#0077BB"      # blue: solid line, circles
-FIRM_B = "#EE7733"      # orange: dashed line, squares
-NASH = "#009988"        # teal: competitive price, dotted
+# Chosen by searching ~30 colour-blind-safe candidates (Tol, Okabe-Ito, IBM) for the set that
+# stays most distinct under TRITANOPIA first, then under every vision type (13 Nov 2026).
+FIRM_A = "#648FFF"      # blue (IBM): solid line, circles
+FIRM_B = "#CC79A7"      # rose (Okabe-Ito reddish purple): dashed line, squares
+NASH = "#332288"        # indigo (Tol): competitive price, dotted
 MONO = "#6E7B8B"        # slate: monopoly price, dotted
-CEIL = "#CC3311"        # red: ceiling, dash-dot
+CEIL = "#CC3311"        # red (Tol): ceiling, dash-dot
 UP = NASH               # prices pulled up (share below the ceiling fell)
 DOWN = CEIL             # prices pushed down (share below rose)
 CONTEXT = "#C3C8CF"     # cool grey: background series

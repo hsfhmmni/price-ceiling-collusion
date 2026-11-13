@@ -1,8 +1,8 @@
 /* Price Ceiling Simulator: terminal look, beginner layout.
    Colours are tokens so the dark and light themes swap in one place.
-   Same hues as the article figures (analysis/style.py): Paul Tol's colour-blind-safe
-   "vibrant" scheme. Firm A = blue (solid line), Firm B = orange (dashed line),
-   competitive = teal, monopoly = slate, ceiling = red (dash-dot).
+   Same hues as the article figures (analysis/style.py), chosen to stay distinct for
+   tritanopia first and every other colour vision type second. Firm A = blue (solid line),
+   Firm B = rose (dashed line), competitive = indigo, monopoly = slate, ceiling = red (dash-dot).
    Dark-theme values are lighter tints of the same hues so they read on near-black;
    light-theme values are deepened where needed for text contrast on white. */
 
@@ -15,9 +15,9 @@
   --text: #e6e4de;
   --muted: #8e959e;
   --amber: #ffb000;
-  --firm-a: #4fa8e0;
-  --firm-b: #ee7733;
-  --nash: #33bbaa;
+  --firm-a: #8aa9ff;
+  --firm-b: #e39bc4;
+  --nash: #9c8ff0;
   --mono-line: #8c97a6;
   --ceiling: #e0553a;
   --focus: #ffb000;
@@ -32,12 +32,12 @@
   --text: #1e2328;
   --muted: #5b6470;
   --amber: #8a5a00;
-  --firm-a: #0077bb;
-  --firm-b: #c4561c;
-  --nash: #00877a;
+  --firm-a: #3e6be6;
+  --firm-b: #a8507f;
+  --nash: #332288;
   --mono-line: #6e7b8b;
   --ceiling: #cc3311;
-  --focus: #0077bb;
+  --focus: #3e6be6;
   color-scheme: light;
 }
 

@@ -31,7 +31,8 @@ MACHADO = {
 }
 
 PAIRS = [("Firm A", "Firm B"), ("Competitive", "Ceiling"), ("Pulled up", "Pushed down"),
-         ("Firm B", "Ceiling"), ("Firm A", "Competitive"), ("Monopoly", "Context")]
+         ("Firm B", "Ceiling"), ("Firm A", "Competitive"), ("Firm A", "Ceiling"),
+         ("Firm B", "Competitive"), ("Competitive", "Monopoly"), ("Monopoly", "Context")]
 
 
 def hex_to_rgb(h):
@@ -91,7 +92,8 @@ def main() -> None:
         ax.set_ylim(0, 1.5)
     S.frame(fig, "Figure colours as seen with each type of colour vision",
             "Simulated with Machado et al. (2009); every pair that must be told apart also differs by line style",
-            "Palette: Paul Tol's colour-blind-safe 'vibrant' scheme, adapted.", top=0.82)
+            "Palette chosen for tritanopia first, then all vision types, from Tol, Okabe-Ito and IBM colour-blind-safe colours.",
+            top=0.82)
     out = S.save(fig, "palette", S.FIG_DIR / "samples")
     print("Saved", out[0])
 
