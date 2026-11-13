@@ -1,6 +1,7 @@
-# Experiment 4: punishment tests at 4-5 ceilings, both binding and nonbinding.
-# TODO: choose the exact levels after Experiment 1 shows which ceilings are binding.
+# Experiment 4: punishment tests. No separate runs are needed (decision 13 Nov 2026):
+# every run in Experiments 1-3 saves both agents' final choices, and the runner computes a
+# punishment summary per run; full average responses are drawn from the saved choices by
+# analysis/make_figures.py. Running this file with experiments/run.py does nothing.
 name: punishment
-overrides: {}
-ceilings: [none]   # placeholder
-impulse_response: true
+memory: []
+ceilings: []

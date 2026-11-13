@@ -24,6 +24,12 @@ __pycache__/
 
 # ---------- Large raw results (summaries ARE committed) ----------
 results/raw/
+results/*/raw/
+results/*/batches/
+results/*/manifest.json
+results/samples/
+results/pilot_runs/
+*.tmp
 results/**/*.npy
 results/**/*.npz
 results/**/*.parquet

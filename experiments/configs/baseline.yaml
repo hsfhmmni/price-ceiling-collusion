@@ -1,4 +1,5 @@
-# Experiment 1: baseline replication (no ceiling). Passes if average profit gain is close to 0.85.
+# Experiment 1: baseline replication (no ceiling). Checkpoint: average profit gain 0.80-0.90.
+# Also gives the no-ceiling comparison for every ceiling in Experiment 2.
 name: baseline
-overrides: {}
+memory: [1]
 ceilings: [none]

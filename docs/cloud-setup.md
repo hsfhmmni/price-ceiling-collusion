@@ -75,10 +75,11 @@ In a Kaggle notebook: **Add-ons → Secrets → Add a new secret** → Label `GI
    !pip install -q -r requirements.txt
    ```
 
-3. Run an experiment (batch runner available from late November):
+3. Run the experiments with the ready-made notebook `experiments/kaggle/run_experiments.ipynb` (steps in `experiments/kaggle/README.md`), or by hand:
 
    ```python
-   !python -m experiments.pilot --runs 1000
+   !python -m experiments.run baseline --out /kaggle/working/results
+   !python -m experiments.run combine baseline --out /kaggle/working/results
    ```
 
 4. For long runs, click **Save Version → Save & Run All (Commit)**. It runs in the background, so you can close the browser. Anything written to `/kaggle/working/` appears in the version's **Output** tab.

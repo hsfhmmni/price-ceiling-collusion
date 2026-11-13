@@ -1,6 +1,5 @@
-# Experiment 3: control with memoryless agents (k = 0); same ceilings as the sweep.
+# Experiment 3: control with memoryless agents (k = 0), every ceiling plus no ceiling.
+# Compared as changes from its own no-ceiling level (docs/analysis-plan.md, section 8).
 name: memoryless
-overrides:
-  agents:
-    memory_k: 0
-ceilings: from_baseline
+memory: [0]
+ceilings: levels_and_none
