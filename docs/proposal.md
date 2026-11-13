@@ -2,7 +2,7 @@
 
 11 November 2026 · Hasif Hammani
 
-> Exported from the proposal document on 11 November 2026. Later change: Kaggle was dropped on 13 November 2026, and all cloud computing runs on Google Colab (see the decision log). The timeline chart is summarised as a table. Since then, the ceiling sweep has been refined to 14 settings; see [decisions.md](decisions.md).
+> Exported from the proposal document on 11 November 2026. Later change: all cloud computing runs on Google Colab (see the decision log). The timeline chart is summarised as a table. Since then, the ceiling sweep has been refined to 14 settings; see [decisions.md](decisions.md).
 
 ## Summary
 
@@ -175,11 +175,11 @@ The article is submitted on 2 January 2027; the baseline checkpoint on 24 Novemb
 | Writing | 29 Dec–1 Jan |
 | **Submission** | **2 Jan** |
 
-Experiments run on Kaggle by themselves, so the website is built in the same weeks. Any spare days are kept as buffer for reruns, not used for extra experiments.
+Experiments run on Google Colab by themselves, so the website is built in the same weeks. Any spare days are kept as buffer for reruns, not used for extra experiments.
 
 ## Resources, risks and scope
 
-**The project costs RM0, and all computing runs in the cloud.** The full experiments run on Kaggle Notebooks, whose free machines have 4 processor cores and sessions of up to 12 hours. Code is written and shared in Google Colab, the website is hosted free on GitHub Pages, and results are saved to GitHub or Google Drive. A personal computer is used only to keep a copy of the results. The tools are Python with NumPy (fast calculation), Numba (which speeds up Python loops many times over) and Matplotlib (graphs). With Numba, the whole ceiling sweep is estimated at under 2 hours on Kaggle; without it, about 18 hours over two or three sessions. The only support requested is an Economics mentor. Paid computing is considered only if a timed pilot run shows the free tools cannot finish the ceiling sweep by 21 December.
+**The project costs RM0, and all computing runs in the cloud.** The full experiments run on Google Colab, whose free machines have 2 processor cores, with results saved to Google Drive after every batch. Code is shared through GitHub, the website is hosted free on GitHub Pages, and results are saved to GitHub or Google Drive. A personal computer is used only to keep a copy of the results. The tools are Python with NumPy (fast calculation), Numba (which speeds up Python loops many times over) and Matplotlib (graphs). With Numba, the whole ceiling sweep is estimated at under 2 hours on Colab; without it, about 18 hours over two or three sessions. The only support requested is an Economics mentor. Paid computing is considered only if a timed pilot run shows the free tools cannot finish the ceiling sweep by 21 December.
 
 | Risk | Early sign | Response |
 | --- | --- | --- |
