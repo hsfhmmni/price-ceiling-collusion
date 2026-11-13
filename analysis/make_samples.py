@@ -79,27 +79,27 @@ def main() -> None:
 
     S.save(F.fig_main_result(
         cfg, b, runs, CEILINGS + [None], "In this sample, every ceiling lowered the average price, even the highest",
-        "Average market price and ceiling-adjusted profit gain, with 95% intervals", src,
+        "Average price and profit per firm at each ceiling, with 95% intervals", src,
         sample=True), "fig4_main_result", OUT)
 
     fig5, rows, adj = F.fig_focal_test(
         b, runs, CEILINGS, "In this sample, ceilings pushed more runs below them, not fewer",
-        "Did the ceiling pull runs UP? Fewer runs below the ceiling than without it (indigo) would say yes; red means pushed down",
+        "Arrows run from no ceiling to with ceiling. Pointing left = pulled up (a focal point)",
         src, sample=True)
     S.save(fig5, "fig5_focal_test", OUT)
-    for (c, s0, s1), p in zip(rows, adj):
+    for (c, s0, s1, _), p in zip(rows, adj):
         print(f"  fig5 ceiling {c}: below without {s0:.0%}, with {s1:.0%}, Holm p {p:.3f}")
 
     S.save(F.fig_where_settle(
         b, runs, [None, 9, 11, 13], "Under a ceiling, runs spread out below it instead of bunching at it",
-        "Each dot is one run, placed at the price where it settled; red dots sit exactly at the ceiling",
+        "Each dot is 2.5% of runs (40 dots per row) at the price where they settled; red = at the ceiling",
         src, sample=True), "fig6_where_settle", OUT)
 
     S.save(F.fig_punishment(
         b, runs, setup.profits, [None, 9, 11, 13], cfg["agents"]["delta"],
         "A forced price cut is punished, then prices climb back",
-        "Average prices after Firm A is forced to cut for one round (runs with one steady price); "
-        "grey = no-ceiling response", src, sample=True), "fig7_punishment", OUT)
+        "Change in each price after Firm A is forced to cut once; grey = no-ceiling response",
+        src, sample=True), "fig7_punishment", OUT)
     print(f"Saved to {OUT}")
 
 

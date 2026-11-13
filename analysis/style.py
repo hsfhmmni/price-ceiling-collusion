@@ -29,8 +29,6 @@ FIRM_B = "#CC79A7"      # rose (Okabe-Ito reddish purple): dashed line, squares
 NASH = "#332288"        # indigo (Tol): competitive price, dotted
 MONO = "#6E7B8B"        # slate: monopoly price, dotted
 CEIL = "#CC3311"        # red (Tol): ceiling, dash-dot
-UP = NASH               # prices pulled up (share below the ceiling fell)
-DOWN = CEIL             # prices pushed down (share below rose)
 CONTEXT = "#C3C8CF"     # cool grey: background series
 INK = "#1E2328"         # near-black text
 MUTED = "#5B6470"       # secondary text and axes
@@ -41,7 +39,7 @@ CEIL_STYLE = (0, (6, 2, 1.5, 2))   # dash-dot, so the ceiling never looks like F
 
 PALETTE = {
     "Firm A": FIRM_A, "Firm B": FIRM_B, "Competitive": NASH, "Monopoly": MONO,
-    "Ceiling": CEIL, "Pulled up": UP, "Pushed down": DOWN, "Context": CONTEXT,
+    "Ceiling": CEIL, "Context": CONTEXT,
     "Ink": INK, "Muted": MUTED, "Shade": SHADE,
 }
 

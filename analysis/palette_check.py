@@ -30,7 +30,7 @@ MACHADO = {
                             [0.004733, 0.691367, 0.303900]]),
 }
 
-PAIRS = [("Firm A", "Firm B"), ("Competitive", "Ceiling"), ("Pulled up", "Pushed down"),
+PAIRS = [("Firm A", "Firm B"), ("Competitive", "Ceiling"),
          ("Firm B", "Ceiling"), ("Firm A", "Competitive"), ("Firm A", "Ceiling"),
          ("Firm B", "Competitive"), ("Competitive", "Monopoly"), ("Monopoly", "Context")]
 
