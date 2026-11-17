@@ -46,18 +46,56 @@
       <div class="story-steps">
         <article class="panel">
           <header class="panel-head"><h2>1. Competition</h2><span class="badge badge-info">STORY</span></header>
-          <p class="caption">Two cola sellers keep undercutting each other until prices are close to cost.</p>
-          <div class="panel-body placeholder">Animation coming soon</div>
+          <p class="caption">Two cola sellers keep undercutting each other until prices are close to cost. Blue is one seller, pink the other.</p>
+          <div class="panel-body story-art">
+            <svg viewBox="0 0 600 165" role="img" aria-label="Two price lines take turns stepping down from a high price until both sit just above the competitive price">
+              <line class="s-ref s-nash" x1="20" y1="140" x2="580" y2="140"/>
+              <text class="s-nash-t" x="580" y="157" text-anchor="end">competitive price</text>
+              <path class="s-b" d="M20 42 H50 V58 H110 V76 H170 V94 H230 V110 H290 V124 H350 V132 H580"/>
+              <path class="s-a" d="M20 35 H80 V50 H140 V68 H200 V86 H260 V104 H320 V118 H380 V130 H580"/>
+              <text class="s-note" x="250" y="60">each seller undercuts the other</text>
+              <text class="s-note" x="410" y="104">prices end up low</text>
+            </svg>
+          </div>
         </article>
         <article class="panel">
           <header class="panel-head"><h2>2. Tacit collusion</h2><span class="badge badge-info">STORY</span></header>
           <p class="caption">Their pricing programs learn that undercutting starts a price war, so both keep prices high.</p>
-          <div class="panel-body placeholder">Animation coming soon</div>
+          <div class="panel-body story-art">
+            <svg viewBox="0 0 600 165" role="img" aria-label="Two price lines climb to just under the monopoly price. One cuts its price, the other hits back, and then both climb back up and stay high">
+              <line class="s-ref s-mono" x1="20" y1="28" x2="580" y2="28"/>
+              <text class="s-mono-t" x="580" y="20" text-anchor="end">monopoly price</text>
+              <line class="s-ref s-nash" x1="20" y1="140" x2="580" y2="140"/>
+              <text class="s-nash-t" x="580" y="157" text-anchor="end">competitive price</text>
+              <path class="s-b" d="M20 126 H90 V102 H150 V76 H210 V52 H300 V116 H340 V92 H380 V66 H420 V52 H580"/>
+              <path class="s-a" d="M20 122 H70 V96 H130 V70 H190 V46 H290 V110 H330 V86 H370 V60 H410 V46 H580"/>
+              <text class="s-note" x="120" y="132">a price cut is punished…</text>
+              <text class="s-note" x="440" y="76">…then prices</text>
+              <text class="s-note" x="440" y="92">climb back</text>
+            </svg>
+          </div>
         </article>
         <article class="panel">
           <header class="panel-head"><h2>3. A price ceiling</h2><span class="badge badge-info">STORY</span></header>
           <p class="caption">The government caps the price. Does that push prices down, or give the programs a target to meet at?</p>
-          <div class="panel-body placeholder">Animation coming soon</div>
+          <div class="panel-body story-art">
+            <svg viewBox="0 0 600 165" role="img" aria-label="A red ceiling line sits below the monopoly price. The price lines rise towards it and then split into two possible endings: pulled up to the ceiling, or pushed down below it">
+              <line class="s-ref s-mono" x1="20" y1="24" x2="580" y2="24"/>
+              <text class="s-mono-t" x="580" y="16" text-anchor="end">monopoly price</text>
+              <line class="s-ceil" x1="20" y1="56" x2="580" y2="56"/>
+              <text class="s-ceil-t" x="20" y="48">price ceiling</text>
+              <line class="s-ref s-nash" x1="20" y1="140" x2="580" y2="140"/>
+              <text class="s-nash-t" x="580" y="157" text-anchor="end">competitive price</text>
+              <path class="s-b" d="M20 126 H90 V106 H150 V90 H210 V80 H270"/>
+              <path class="s-a" d="M20 122 H70 V100 H130 V84 H190 V74 H260"/>
+              <path class="s-a s-maybe" d="M260 74 V62 H580"/>
+              <path class="s-b s-maybe" d="M270 80 V66 H580"/>
+              <path class="s-a s-maybe" d="M260 74 V100 H580"/>
+              <path class="s-b s-maybe" d="M270 80 V106 H580"/>
+              <text class="s-note" x="330" y="86">pulled up to the ceiling?</text>
+              <text class="s-note" x="330" y="126">or pushed down?</text>
+            </svg>
+          </div>
         </article>
       </div>
 
@@ -129,13 +167,12 @@
         <article class="panel">
           <header class="panel-head"><h2>Choose a run</h2><span class="badge badge-real">REAL DATA</span></header>
           <p class="caption">Pick a ceiling level and one of the runs saved from the experiments.</p>
-          <div class="panel-body placeholder">Run list coming after the experiments</div>
+          <div class="panel-body waiting"><strong>Waiting for the experiments</strong><span>A list of saved runs will appear here: pick a ceiling, then a run.</span></div>
         </article>
         <article class="panel span-chart">
           <header class="panel-head"><h2>Replay</h2><span class="badge badge-real">REAL DATA</span></header>
           <p class="caption">A timelapse of a real run, from the first round until prices settle.</p>
-          <div class="panel-body placeholder tall">Replay chart coming soon</div>
-          <div class="range-buttons" aria-hidden="true"><span>1K</span><span>10K</span><span>100K</span><span>ALL</span></div>
+          <div class="panel-body waiting tall"><strong>Waiting for the experiments</strong><span>You will be able to replay a real run from the article here, from its first round until prices settle. Until then, try a live run on the <a href="#live">Live page</a>.</span></div>
         </article>
       </div>
     </section>
@@ -145,13 +182,13 @@
       <div class="grid grid-two">
         <article class="panel span-chart">
           <header class="panel-head"><h2>Main result</h2><span class="badge badge-real">REAL DATA</span></header>
-          <p class="caption">How much the programs collude at each ceiling level, with and without memory.</p>
-          <div class="panel-body placeholder tall">Figure coming after the experiments</div>
+          <p class="caption">The average price and profit at each ceiling level, for programs with and without memory.</p>
+          <div class="panel-body waiting tall"><strong>Waiting for the experiments</strong><span>This chart will show the average price and profit at each ceiling, from 2,000 runs per setting.</span></div>
         </article>
         <article class="panel">
           <header class="panel-head"><h2>Where prices settle</h2><span class="badge badge-real">REAL DATA</span></header>
           <p class="caption">How many runs end at each price. Bunching at the ceiling would suggest a meeting point.</p>
-          <div class="panel-body placeholder">Histogram coming after the experiments</div>
+          <div class="panel-body waiting tall"><strong>Waiting for the experiments</strong><span>This chart will show where prices settle with no ceiling and under three ceilings.</span></div>
         </article>
       </div>
     </section>
@@ -161,10 +198,10 @@
       <h1>About this simulator</h1>
 
       <h2 id="settings">1. Settings guide</h2>
-      <p>Each control will appear here with a short description. Defaults match the article's baseline, from Calvano et al. (2020).</p>
+      <p>What each control on the Live page does. The model's settings match the article's baseline, from Calvano et al. (2020).</p>
       <div class="card-grid">
         <div class="card"><h3>Price ceiling</h3><p>The highest price either firm may charge. Prices above it are removed from both programs' choices. Default: none.</p></div>
-        <div class="card"><h3>Play and pause</h3><p>Starts or freezes the simulation without losing progress.</p></div>
+        <div class="card"><h3>Play and pause</h3><p>Starts or freezes the simulation without losing progress. Once prices settle, the button starts a fresh run.</p></div>
         <div class="card"><h3>Reset</h3><p>Wipes both programs' memory and starts learning from scratch.</p></div>
         <div class="card"><h3>Speed</h3><p>How many rounds pass between redraws: slow, normal or fast. The programs still play every round.</p></div>
         <div class="card"><h3>Force a price cut</h3><p>Makes one firm cut its price for one round, then shows how its rival responds.</p></div>

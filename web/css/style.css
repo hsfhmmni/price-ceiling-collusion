@@ -196,8 +196,8 @@ main { padding: var(--gutter); max-width: 1400px; margin: 0 auto; }
 .meter span { display: block; height: 100%; background: var(--amber); }
 
 .feed { list-style: none; margin: 0; font: 12px var(--font-mono); }
-.feed li { padding: 3px 0; color: var(--muted); }
-.feed-round { color: var(--amber); display: inline-block; min-width: 7ch; }
+.feed li { display: flex; gap: 10px; padding: 3px 0; color: var(--muted); }
+.feed-round { color: var(--amber); flex: 0 0 7ch; }
 
 .range-buttons { display: flex; gap: 6px; padding: 0 10px 10px; font: 600 11px var(--font-mono); }
 .range-buttons span { border: 1px solid var(--border); padding: 3px 8px; color: var(--muted); }
@@ -219,7 +219,7 @@ main { padding: var(--gutter); max-width: 1400px; margin: 0 auto; }
 .small { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
 .tick-shoppers { color: var(--muted); }
 
-.controls { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; font: 12px var(--font-mono); }
+.controls { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; align-content: start; font: 12px var(--font-mono); }
 .controls label { color: var(--muted); }
 .controls select { font: 12px var(--font-mono); color: var(--text); background: var(--bg); border: 1px solid var(--border); padding: 5px 6px; min-width: 0; width: 100%; }
 .button-row { grid-column: 1 / -1; display: flex; gap: 8px; }
@@ -229,6 +229,35 @@ main { padding: var(--gutter); max-width: 1400px; margin: 0 auto; }
 .btn-main { flex: 1; color: var(--amber); border-color: var(--amber); }
 .btn-alert { color: var(--ceiling); border-color: var(--ceiling); }
 .btn:focus-visible, .controls select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* The page area takes keyboard focus when a page changes (for screen readers); it is not a
+   control, so it shows no focus ring. */
+main:focus { outline: none; }
+
+/* ------------------------------------------------------------- story pictures */
+.story-art svg { display: block; width: 100%; height: auto; }
+.story-art path, .story-art line { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.story-art text { font: 12px var(--font-mono); fill: var(--muted); }
+.s-a { stroke: var(--firm-a); stroke-width: 2.5; }
+.s-b { stroke: var(--firm-b); stroke-width: 2.5; stroke-dasharray: 7 5; }
+.s-maybe { opacity: .55; }
+.s-ref { stroke-width: 1.5; stroke-dasharray: 2 4; }
+.s-nash { stroke: var(--nash); }
+.s-mono { stroke: var(--mono-line); }
+.s-ceil { stroke: var(--ceiling); stroke-width: 1.5; stroke-dasharray: 9 3 2 3; }
+.story-art .s-nash-t { fill: var(--nash); }
+.story-art .s-mono-t { fill: var(--mono-line); }
+.story-art .s-ceil-t { fill: var(--ceiling); }
+
+/* ------------------------------------------------------------- pages waiting for results */
+.waiting {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  min-height: 120px; margin: 10px; padding: 16px;
+  border: 1px dashed var(--border); text-align: center;
+}
+.waiting.tall { min-height: 300px; }
+.waiting strong { font: 600 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--amber); }
+.waiting span { max-width: 44ch; font-size: 13px; color: var(--muted); }
 
 /* ------------------------------------------------------------- phones and small tablets */
 @media (max-width: 760px) {
@@ -246,7 +275,11 @@ main { padding: var(--gutter); max-width: 1400px; margin: 0 auto; }
   .tick-note { display: none; }
   .grid-live, .grid-two { grid-template-columns: minmax(0, 1fr); }
   .placeholder.tall { min-height: 200px; }
-  .chart { height: 220px; }
+  .chart { height: 240px; }
+  /* the pictures shrink on a phone: keep the line names readable, drop the small notes */
+  .story-art text { font-size: 19px; }
+  .story-art .s-note { display: none; }
+  .waiting.tall { min-height: 180px; }
   .page-spacious h1 { font-size: 22px; }
 }
 

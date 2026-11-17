@@ -33,7 +33,8 @@
   function log(text) {
     var li = document.createElement("li"), r = document.createElement("span");
     r.className = "feed-round"; r.textContent = "R" + fmtRounds(state.t);
-    li.appendChild(r); li.appendChild(document.createTextNode(text));
+    var body = document.createElement("span"); body.textContent = text;
+    li.appendChild(r); li.appendChild(body);
     els.feed.insertBefore(li, els.feed.firstChild);
     while (els.feed.children.length > 14) els.feed.removeChild(els.feed.lastChild);
   }
@@ -75,12 +76,13 @@
     return { ctx: ctx, w: w, h: h };
   }
 
-  function refLine(ctx, y, x0, x1, color, dash, label) {
+  function refLine(ctx, y, x0, x1, color, dash, label, inside) {
     ctx.save();
     ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.2; ctx.setLineDash(dash);
     ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
-    ctx.setLineDash([]); ctx.font = "11px " + css("--font-mono"); ctx.textBaseline = "middle";
-    ctx.fillText(label, x1 + 6, y);
+    ctx.setLineDash([]); ctx.font = "11px " + css("--font-mono");
+    if (inside) { ctx.textAlign = "right"; ctx.textBaseline = "bottom"; ctx.fillText(label, x1 - 2, y - 3); }
+    else { ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(label, x1 + 6, y); }
     ctx.restore();
   }
 
@@ -97,7 +99,8 @@
   function drawChart() {
     if (!market) return;
     var c = sizeCanvas(els.chart), ctx = c.ctx;
-    var left = 44, right = 96, top = 10, bottom = 26;
+    var narrow = c.w < 520;
+    var left = 50, right = narrow ? 10 : 92, top = 12, bottom = 40;
     var g = market.grid, lo = g[0] - 0.03, hi = g[g.length - 1] + 0.03;
     var xmax = Math.max(state.t, 200000);
     var X = function (t) { return left + (c.w - left - right) * t / xmax; };
@@ -110,14 +113,22 @@
       ctx.beginPath(); ctx.moveTo(left, Y(p)); ctx.lineTo(c.w - right, Y(p)); ctx.stroke();
       ctx.fillText(p.toFixed(1), left - 6, Y(p));
     }
-    ctx.textAlign = "center"; ctx.textBaseline = "top";
-    for (var k = 0; k <= 4; k++) ctx.fillText(fmtRounds(xmax * k / 4), X(xmax * k / 4), c.h - bottom + 6);
-    ctx.textAlign = "left";
-    ctx.fillText("rounds", c.w - right + 6, c.h - bottom + 6);
+    ctx.textBaseline = "top";
+    var ticks = narrow ? 2 : 4;
+    for (var k = 0; k <= ticks; k++) {
+      ctx.textAlign = k === 0 ? "left" : k === ticks ? "right" : "center";
+      ctx.fillText(fmtRounds(xmax * k / ticks), X(xmax * k / ticks), c.h - bottom + 6);
+    }
+    ctx.textAlign = "center";
+    ctx.fillText("rounds played", left + (c.w - left - right) / 2, c.h - bottom + 22);
+    ctx.save();
+    ctx.translate(8, top + (c.h - top - bottom) / 2); ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("price", 0, 0);
+    ctx.restore();
 
-    refLine(ctx, Y(market.benchmarks.p_n), left, c.w - right, css("--nash"), [2, 3], "competitive");
-    refLine(ctx, Y(market.benchmarks.p_m), left, c.w - right, css("--mono-line"), [2, 3], "monopoly");
-    if (state.ceiling !== null) refLine(ctx, Y(g[state.ceiling]), left, c.w - right, css("--ceiling"), [8, 3, 2, 3], "ceiling");
+    refLine(ctx, Y(market.benchmarks.p_n), left, c.w - right, css("--nash"), [2, 3], narrow ? "competitive price" : "competitive", narrow);
+    refLine(ctx, Y(market.benchmarks.p_m), left, c.w - right, css("--mono-line"), [2, 3], narrow ? "monopoly price" : "monopoly", narrow);
+    if (state.ceiling !== null) refLine(ctx, Y(g[state.ceiling]), left, c.w - right, css("--ceiling"), [8, 3, 2, 3], "ceiling", narrow);
 
     drawSeries(ctx, hist.t, hist.b, X, Y, css("--firm-b"), [6, 4]);
     drawSeries(ctx, hist.t, hist.a, X, Y, css("--firm-a"), []);
@@ -126,7 +137,7 @@
   function drawCut() {
     var c = sizeCanvas(els.cutChart), ctx = c.ctx;
     if (!state.cut || !market) return;
-    var r = state.cut, g = market.grid, left = 34, right = 8, top = 8, bottom = 20;
+    var r = state.cut, g = market.grid, left = 34, right = 8, top = 8, bottom = 22;
     var a = [g[r.before[0]]].concat(r.withCut.map(function (x) { return g[x[0]]; }));
     var b = [g[r.before[1]]].concat(r.withCut.map(function (x) { return g[x[1]]; }));
     var all = a.concat(b), lo = Math.min.apply(null, all) - 0.03, hi = Math.max.apply(null, all) + 0.03;
@@ -135,9 +146,13 @@
     ctx.font = "10px " + css("--font-mono"); ctx.fillStyle = css("--muted");
     ctx.textAlign = "right"; ctx.textBaseline = "middle";
     ctx.fillText(hi.toFixed(2), left - 4, top + 4); ctx.fillText(lo.toFixed(2), left - 4, c.h - bottom - 4);
-    ctx.textAlign = "center"; ctx.textBaseline = "top";
-    ctx.fillText("before", X(0), c.h - bottom + 4); ctx.fillText("cut", X(1), c.h - bottom + 4);
-    ctx.fillText("15 rounds later", X(a.length - 1) - 34, c.h - bottom + 4);
+    ctx.save();
+    ctx.strokeStyle = css("--ceiling"); ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+    ctx.beginPath(); ctx.moveTo(X(1), top); ctx.lineTo(X(1), c.h - bottom); ctx.stroke();
+    ctx.restore();
+    ctx.textBaseline = "top";
+    ctx.textAlign = "left"; ctx.fillStyle = css("--ceiling"); ctx.fillText("the cut", X(1) - 4, c.h - bottom + 5);
+    ctx.textAlign = "right"; ctx.fillStyle = css("--muted"); ctx.fillText("15 rounds later", c.w - right, c.h - bottom + 5);
     var idx = a.map(function (_, i) { return i; });
     drawSeries(ctx, idx, b, X, Y, css("--firm-b"), [6, 4]);
     drawSeries(ctx, idx, a, X, Y, css("--firm-a"), []);
@@ -145,9 +160,7 @@
 
   // ------------------------------------------------------------------ messages from the engine
   function onMessage(m) {
-    if (m.type === "ready") {
-      log("Ready: two programs, " + ceilingName(m.ceiling) + ". Press Play.");
-    } else if (m.type === "tick") {
+    if (m.type === "tick") {
       state.t = m.t;
       hist.t.push(m.t); hist.a.push(m.priceA); hist.b.push(m.priceB);
       if (hist.t.length > MAX_POINTS) thin();
@@ -220,8 +233,7 @@
 
   // ------------------------------------------------------------------ controls
   function syncButtons() {
-    els.play.textContent = state.running ? "Pause" : (state.settled ? "Settled" : "Play");
-    els.play.disabled = !!state.settled;
+    els.play.textContent = state.running ? "Pause" : (state.settled ? "Run again" : "Play");
   }
 
   function reset() {
@@ -238,13 +250,14 @@
     var seed = Math.floor(Math.random() * 1e9);
     engine.send({ type: "init", market: market, opts: { ceiling: state.ceiling, seed: seed } });
     engine.send({ type: "speed", perTick: Number(els.speed.value) });
+    log("Ready: two programs, " + ceilingName(state.ceiling) + ". Press Play.");
     drawChart(); drawCut(); syncButtons();
   }
 
   function boot() { if (market && engine) reset(); }
 
   els.play.addEventListener("click", function () {
-    if (state.settled) return;
+    if (state.settled) reset();
     state.running = !state.running;
     engine.send({ type: state.running ? "play" : "pause" });
     els.note.textContent = state.running ? "RUNNING" : "PAUSED";
