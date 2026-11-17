@@ -86,7 +86,7 @@ Memoryless agents cannot punish, yet the pilot shows them pricing high (Δ = 0.9
 
 ## 9. Website data (S10)
 
-`python -m model.export_web` writes the price grid, benchmarks, profit table and ceiling statuses to `web/data/market.json`. A test fails if that file is out of date with the Python model. A second check, that the JavaScript model and Python agree on a fixed sequence of choices, will be added with `web/js/model.js` during the website speed test.
+`python -m model.export_web` writes the price grid, benchmarks, profit table and ceiling statuses to `web/data/market.json`. A test fails if that file is out of date with the Python model. A second check (added 17 Nov, `tests/test_web_model.py`) feeds the website's JavaScript model (`web/js/model.js`) and the Python model the same 30,000 price choices, with and without a ceiling and with and without memory, and requires the same tables, best prices, repeating pattern and punishment test. Speed test: about 8 million rounds per second in Node and 3 million in a browser, so a full run takes a few seconds.
 
 ---
 

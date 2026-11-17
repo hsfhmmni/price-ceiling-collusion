@@ -32,7 +32,8 @@
     <span class="tick"><span class="tick-label firm-b">FIRM B</span><span class="tick-value" data-tick="firm-b">&mdash;</span></span>
     <span class="tick"><span class="tick-label">PROFIT GAIN</span><span class="tick-value" data-tick="gain">&mdash;</span></span>
     <span class="tick"><span class="tick-label">EXPLORING</span><span class="tick-value" data-tick="explore">&mdash;</span></span>
-    <span class="tick tick-note">SIMULATOR NOT RUNNING YET</span>
+    <span class="tick tick-shoppers" id="tick-shoppers"></span>
+    <span class="tick tick-note" id="live-note">PAUSED</span>
   </div>
 
   <main id="main" tabindex="-1">
@@ -69,40 +70,54 @@
         <article class="panel span-chart">
           <header class="panel-head"><h2>Price chart</h2><span class="badge badge-live">LIVE</span></header>
           <p class="caption">Both firms' prices round by round, with the competitive price, monopoly price and ceiling marked.</p>
-          <div class="panel-body placeholder tall">Price chart coming soon</div>
+          <div class="panel-body chart-wrap">
+            <canvas id="live-chart" class="chart tall" role="img" aria-label="Line chart of both firms' prices over the rounds played, with the competitive price, the monopoly price and the ceiling marked"></canvas>
+            <p class="legend"><span class="key key-a"></span>Firm A (solid) <span class="key key-b"></span>Firm B (dashed). Each point is an average over the rounds since the last redraw.</p>
+          </div>
         </article>
 
         <article class="panel">
           <header class="panel-head"><h2>Controls</h2><span class="badge badge-live">LIVE</span></header>
           <p class="caption">Choose a ceiling, then start, pause or reset the two learning programs.</p>
-          <div class="panel-body placeholder">
-            <dl class="control-list">
-              <div><dt>Price ceiling</dt><dd>&mdash;</dd></div>
-              <div><dt>Play / pause</dt><dd>&mdash;</dd></div>
-              <div><dt>Reset</dt><dd>&mdash;</dd></div>
-              <div><dt>Speed</dt><dd>&mdash;</dd></div>
-            </dl>
+          <div class="panel-body controls">
+            <label for="live-ceiling">Price ceiling</label>
+            <select id="live-ceiling"><option value="none">None</option></select>
+            <label for="live-speed">Speed</label>
+            <select id="live-speed">
+              <option value="250">Slow (about 2 minutes)</option>
+              <option value="2000" selected>Normal (about 15 seconds)</option>
+              <option value="20000">Fast (a few seconds)</option>
+            </select>
+            <div class="button-row">
+              <button type="button" id="live-play" class="btn btn-main">Play</button>
+              <button type="button" id="live-reset" class="btn">Reset</button>
+            </div>
           </div>
         </article>
 
         <article class="panel">
           <header class="panel-head"><h2>Force a price cut</h2><span class="badge badge-live">LIVE</span></header>
           <p class="caption">Once prices settle, make one firm cut its price and watch how its rival responds.</p>
-          <div class="panel-body placeholder">Available once prices settle</div>
+          <div class="panel-body">
+            <button type="button" id="live-cut" class="btn btn-alert" disabled>Force a price cut</button>
+            <p class="small" id="live-cut-note" aria-live="polite">Available once prices settle.</p>
+            <canvas id="live-cut-chart" class="chart small-chart" role="img" aria-label="Both firms' prices before the forced cut and for 15 rounds after it"></canvas>
+          </div>
         </article>
 
         <article class="panel">
           <header class="panel-head"><h2>Exploration</h2><span class="badge badge-live">LIVE</span></header>
           <p class="caption">How often the programs still try random prices. It drains as learning takes over.</p>
-          <div class="panel-body placeholder"><div class="meter" aria-hidden="true"><span style="width:100%"></span></div></div>
+          <div class="panel-body">
+            <div class="meter" aria-hidden="true"><span id="live-meter" style="width:100%"></span></div>
+            <p class="small" id="live-meter-text">100% of rounds are random tries</p>
+          </div>
         </article>
 
         <article class="panel span-feed">
           <header class="panel-head"><h2>Event feed</h2><span class="badge badge-live">LIVE</span></header>
           <p class="caption">Key moments, with the round they happened in.</p>
-          <ol class="panel-body feed">
-            <li><span class="feed-round">R0</span>Simulator not running yet.</li>
-          </ol>
+          <ol class="panel-body feed" id="live-feed" aria-live="polite"></ol>
         </article>
       </div>
       <p class="honesty">Live runs happen in your browser and are a single random outcome each. The article's results come from 2,000 runs per setting.</p>
@@ -151,7 +166,7 @@
         <div class="card"><h3>Price ceiling</h3><p>The highest price either firm may charge. Prices above it are removed from both programs' choices. Default: none.</p></div>
         <div class="card"><h3>Play and pause</h3><p>Starts or freezes the simulation without losing progress.</p></div>
         <div class="card"><h3>Reset</h3><p>Wipes both programs' memory and starts learning from scratch.</p></div>
-        <div class="card"><h3>Speed</h3><p>How many rounds pass between redraws. The programs still play every round.</p></div>
+        <div class="card"><h3>Speed</h3><p>How many rounds pass between redraws: slow, normal or fast. The programs still play every round.</p></div>
         <div class="card"><h3>Force a price cut</h3><p>Makes one firm cut its price for one round, then shows how its rival responds.</p></div>
         <div class="card"><h3>Theme</h3><p>Switches between the dark terminal look and a light version.</p></div>
       </div>
@@ -176,5 +191,7 @@
   </main>
 
   <script src="js/ui.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/live.js"></script>
 </body>
 </html>

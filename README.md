@@ -14,12 +14,12 @@
 | Q-learning agents | Done. Compiled with Numba for speed, about 0.1 seconds per run |
 | Baseline checkpoint | **Passed on 13 Nov.** Over 300 runs: average profit gain 0.858, average price 1.799, all runs converged. Schildknecht's (2026) independent replication reports 0.863 and 1.802. See [results/checkpoint_2026-11-13.md](results/checkpoint_2026-11-13.md) |
 | First pilots | Done. See [results/pilot_2026-11-12.md](results/pilot_2026-11-12.md) |
-| Website | Skeleton built: five pages, keyboard navigation, dark and light themes. Simulator not running yet. Not online while the repository is private |
+| Website | Live simulator working (17 Nov): choose a ceiling, watch two programs learn in your browser, then force a price cut. The browser model is tested against the Python model. Story, Replay and Results pages still empty. Not online while the repository is private |
 | Batch runner and Colab notebook | Done 13 Nov: resumable, parallel, tested |
 | Ceiling sweep, memoryless control, training-effect check, punishment tests | Ready to run on Colab |
 | Figure script | Done 17 Nov: `python -m analysis.make_figures` draws Figures 2–7 and the focal-point table from saved results (tested on small test results) |
 | Article | Not started. Guidelines noted in [docs/article-guidelines.md](docs/article-guidelines.md); references in APA 7th style |
-| Automatic tests | 96 tests, run on every upload |
+| Automatic tests | 102 tests, run on every upload |
 
 ## What this project asks
 

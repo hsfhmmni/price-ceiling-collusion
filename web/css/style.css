@@ -209,6 +209,27 @@ main { padding: var(--gutter); max-width: 1400px; margin: 0 auto; }
 .card h3 { margin: 0 0 6px; font: 600 13px var(--font-mono); color: var(--amber); }
 .card p { margin: 0; font-size: 13px; color: var(--muted); }
 
+/* ------------------------------------------------------------- live simulator */
+.chart-wrap { padding: 10px; }
+.chart { display: block; width: 100%; height: 300px; }
+.chart.small-chart { height: 120px; margin-top: 8px; }
+.legend { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+.key { display: inline-block; width: 22px; height: 0; vertical-align: middle; margin: 0 6px 0 0; border-top: 2px solid var(--firm-a); }
+.key-b { border-top: 2px dashed var(--firm-b); margin-left: 12px; }
+.small { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+.tick-shoppers { color: var(--muted); }
+
+.controls { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; font: 12px var(--font-mono); }
+.controls label { color: var(--muted); }
+.controls select { font: 12px var(--font-mono); color: var(--text); background: var(--bg); border: 1px solid var(--border); padding: 5px 6px; min-width: 0; width: 100%; }
+.button-row { grid-column: 1 / -1; display: flex; gap: 8px; }
+.btn { font: 600 12px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text); background: transparent; border: 1px solid var(--border); padding: 7px 12px; cursor: pointer; }
+.btn:hover:not(:disabled) { border-color: var(--amber); }
+.btn:disabled { color: var(--muted); cursor: not-allowed; opacity: .7; }
+.btn-main { flex: 1; color: var(--amber); border-color: var(--amber); }
+.btn-alert { color: var(--ceiling); border-color: var(--ceiling); }
+.btn:focus-visible, .controls select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
 /* ------------------------------------------------------------- phones and small tablets */
 @media (max-width: 760px) {
   body { padding-bottom: 64px; }               /* room for the bottom tab bar */
@@ -225,6 +246,7 @@ main { padding: var(--gutter); max-width: 1400px; margin: 0 auto; }
   .tick-note { display: none; }
   .grid-live, .grid-two { grid-template-columns: minmax(0, 1fr); }
   .placeholder.tall { min-height: 200px; }
+  .chart { height: 220px; }
   .page-spacious h1 { font-size: 22px; }
 }
 
