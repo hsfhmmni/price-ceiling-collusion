@@ -9,7 +9,8 @@
     chart: $("live-chart"), ceiling: $("live-ceiling"), play: $("live-play"), reset: $("live-reset"),
     speed: $("live-speed"), cut: $("live-cut"), cutChart: $("live-cut-chart"), cutNote: $("live-cut-note"),
     meter: $("live-meter"), meterText: $("live-meter-text"), feed: $("live-feed"), note: $("live-note"),
-    shoppers: $("tick-shoppers")
+    shoppers: $("tick-shoppers"), cutSummary: $("live-cut-summary"), cutRounds: $("live-cut-rounds"),
+    cutDetails: $("live-cut-details")
   };
   if (!els.chart) return;
 
@@ -199,29 +200,185 @@
     drawSeries(ctx, hist.t, hist.a, X, Y, css("--firm-a"), [], s.line);
   }
 
+  // ------------------------------------------------------------------ the forced price cut
+  // Everything about one test, worked out once: prices with and without the cut, round by
+  // round (round 0 = the round before the cut, round 1 = the cut itself).
+  function cutStory(r) {
+    var g = market.grid;
+    var withA = [r.before[0]].concat(r.withCut.map(function (x) { return x[0]; }));
+    var withB = [r.before[1]].concat(r.withCut.map(function (x) { return x[1]; }));
+    var noA = [r.before[0]].concat(r.without.map(function (x) { return x[0]; }));
+    var noB = [r.before[1]].concat(r.without.map(function (x) { return x[1]; }));
+    var n = withA.length, i, j;
+    // The settled pattern repeats every L rounds (L = 1 for one steady price).
+    var L = 1;
+    for (; L < n - 1; L++) {
+      var ok = true;
+      for (j = 1; j + L < n; j++) if (noA[j] !== noA[j + L] || noB[j] !== noB[j + L]) { ok = false; break; }
+      if (ok) break;
+    }
+    // Back to normal: from some round on, the prices follow the settled pattern again, either in
+    // step with it or shifted by a few rounds (the cut can leave a cycle out of rhythm).
+    var back = -1, shifted = false;
+    for (i = 2; i < n && back < 0; i++) {
+      for (var o = 0; o < L; o++) {
+        var same = true;
+        for (j = i; j < n; j++) {
+          var k = 1 + ((j - 1 + o) % L);
+          if (withA[j] !== noA[k] || withB[j] !== noB[k]) { same = false; break; }
+        }
+        if (same) { back = i; shifted = o !== 0; break; }
+      }
+    }
+    // The punishment: the first unbroken stretch after the cut where Firm B is below normal.
+    var lowB = [];
+    for (i = 0; i < n; i++) lowB.push(false);
+    for (i = 2; i < n && (back < 0 || i < back); i++) { if (withB[i] < noB[i]) lowB[i] = true; else break; }
+    var cutPrice = g[withA[1]], overshoot = false, punished = false;
+    for (i = 2; i < n; i++) {
+      if (g[withA[i]] < cutPrice - 1e-9 && g[withB[i]] < cutPrice - 1e-9) overshoot = true;
+      if (i <= 4 && lowB[i]) punished = true;
+    }
+    return { g: g, withA: withA, withB: withB, noA: noA, noB: noB, n: n, lowB: lowB, back: back, shifted: shifted,
+             cycle: L, punished: punished, overshoot: overshoot, paid: r.payoffChange > 0 };
+  }
+
+  // A plain-words note for each round of the test.
+  function roundNote(st, i) {
+    var g = st.g, A = st.withA, B = st.withB, nA = st.noA, nB = st.noB;
+    if (i === 0) return "Normal: both firms at their settled prices.";
+    if (i === 1) return "Firm A is forced to cut to " + price(g[A[1]]) + " (it would have charged " + price(g[nA[1]]) +
+                        "). Firm B hasn't seen the cut yet, so it does what it normally does.";
+    if (st.back > 0 && i >= st.back) {
+      if (i > st.back) return "Following the normal pattern.";
+      return st.shifted ? "Back to the normal repeating pattern, just a few rounds out of step with before. The cut is forgotten."
+                        : "Back to the normal pattern: the cut is forgotten.";
+    }
+    var dA = g[A[i]] - g[nA[i]], dB = g[B[i]] - g[nB[i]], bits = [];
+    var prevALow = g[A[i - 1]] < g[nA[i - 1]] - 1e-9, prevBLow = g[B[i - 1]] < g[nB[i - 1]] - 1e-9;
+    if (dB < -1e-9) bits.push(st.lowB[i] ? (prevALow ? "Firm B is below normal: it's hitting back for Firm A's cut" : "Firm B keeps its price below normal")
+                                         : "Firm B is below where it would have been");
+    else if (dB > 1e-9) bits.push("Firm B is above normal");
+    if (dA < -1e-9) bits.push(prevBLow ? "Firm A cuts in reply: the price war bounces back" : "Firm A is still below normal");
+    else if (dA > 1e-9) bits.push("Firm A is above normal");
+    if (!bits.length) bits.push("Both are at their normal prices this round");
+    var note = bits.join(". ") + ".";
+    if (g[A[i]] < g[A[1]] - 1e-9 && g[B[i]] < g[A[1]] - 1e-9) note += " Both are now below the cut price (overshooting).";
+    var upA = A[i] > A[i - 1], downA = A[i] < A[i - 1], upB = B[i] > B[i - 1], downB = B[i] < B[i - 1];
+    if ((upA && downB) || (downA && upB)) note += " They move in opposite directions because each reacts to last round's prices from its own side.";
+    else if (upA && upB) note += " Both are climbing back up.";
+    return note;
+  }
+
   function drawCut() {
     var c = sizeCanvas(els.cutChart), ctx = c.ctx;
-    if (!state.cut || !market) return;
-    var r = state.cut, g = market.grid, fs = scaleFor(c.w * 2).small;
-    var left = Math.round(fs * 3.6), right = 8, top = 8, bottom = Math.round(fs * 2.2);
-    var a = [g[r.before[0]]].concat(r.withCut.map(function (x) { return g[x[0]]; }));
-    var b = [g[r.before[1]]].concat(r.withCut.map(function (x) { return g[x[1]]; }));
-    var all = a.concat(b), lo = Math.min.apply(null, all) - 0.03, hi = Math.max.apply(null, all) + 0.03;
-    var X = function (i) { return left + (c.w - left - right) * i / (a.length - 1); };
-    var Y = function (p) { return top + (c.h - top - bottom) * (hi - p) / (hi - lo); };
-    ctx.font = fs + "px " + css("--font-mono"); ctx.fillStyle = css("--muted");
-    ctx.textAlign = "right"; ctx.textBaseline = "middle";
-    ctx.fillText(hi.toFixed(2), left - 5, top + fs * 0.5); ctx.fillText(lo.toFixed(2), left - 5, c.h - bottom - fs * 0.5);
+    if (!state.cut || !market || state.cut.skipped) { els.cutChart.hidden = !!(state.cut && state.cut.skipped); return; }
+    els.cutChart.hidden = false;
+    var st = cutStory(state.cut), g = st.g, n = st.n;
+    var narrow = c.w < 520, s = scaleFor(c.w), f = s.font, mono = css("--font-mono");
+    var left = Math.round(f * 4.2), right = Math.round(f * 1.2), top = Math.round(f * 2.4), bottom = Math.round(f * 3.4);
+    var plotW = c.w - left - right, plotH = c.h - top - bottom;
+    var all = [];
+    for (var i = 0; i < n; i++) all.push(g[st.withA[i]], g[st.withB[i]], g[st.noA[i]], g[st.noB[i]]);
+    var stepP = g[1] - g[0], lo = Math.min.apply(null, all) - stepP * 0.8, hi = Math.max.apply(null, all) + stepP * 0.8;
+    var X = function (k) { return left + plotW * k / (n - 1); };
+    var Y = function (p) { return top + plotH * (hi - p) / (hi - lo); };
+    var colW = plotW / (n - 1);
+
+    // shaded rounds: the cut (red) and the rounds where Firm B is below normal (amber)
     ctx.save();
-    ctx.strokeStyle = css("--ceiling"); ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
-    ctx.beginPath(); ctx.moveTo(X(1), top); ctx.lineTo(X(1), c.h - bottom); ctx.stroke();
+    ctx.globalAlpha = 0.16; ctx.fillStyle = css("--ceiling");
+    ctx.fillRect(X(1) - colW / 2, top, colW, plotH);
+    ctx.fillStyle = css("--amber");
+    for (i = 2; i < n; i++) if (st.lowB[i]) ctx.fillRect(X(i) - colW / 2, top, colW, plotH);
     ctx.restore();
-    ctx.textBaseline = "top";
-    ctx.textAlign = "left"; ctx.fillStyle = css("--ceiling"); ctx.fillText("the cut", X(1) - 4, c.h - bottom + 5);
-    ctx.textAlign = "right"; ctx.fillStyle = css("--muted"); ctx.fillText("15 rounds later", c.w - right, c.h - bottom + 5);
-    var idx = a.map(function (_, i) { return i; });
-    drawSeries(ctx, idx, b, X, Y, css("--firm-b"), [6, 4]);
-    drawSeries(ctx, idx, a, X, Y, css("--firm-a"), []);
+
+    // price axis
+    ctx.font = s.small + "px " + mono; ctx.fillStyle = css("--muted"); ctx.strokeStyle = css("--border"); ctx.lineWidth = 1;
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    var tick = niceStep(hi - lo, 5);
+    for (var q = Math.ceil(lo / tick - 1e-9); q * tick <= hi + 1e-9; q++) {
+      ctx.beginPath(); ctx.moveTo(left, Y(q * tick)); ctx.lineTo(c.w - right, Y(q * tick)); ctx.stroke();
+      ctx.fillText((q * tick).toFixed(2), left - 6, Y(q * tick));
+    }
+    // rounds axis
+    ctx.textBaseline = "top"; ctx.textAlign = "center";
+    var every = narrow ? 3 : 1;
+    for (i = 0; i < n; i++) {
+      var lab = i === 0 ? "before" : i === 1 ? "cut" : "+" + (i - 1);
+      if (i <= 1 || (i - 1) % every === 0) {
+        ctx.fillStyle = i === 1 ? css("--ceiling") : css("--muted");
+        ctx.fillText(lab, X(i), top + plotH + 6);
+      }
+    }
+    ctx.fillStyle = css("--muted");
+    ctx.fillText("rounds after the cut", left + plotW / 2, top + plotH + Math.round(f * 1.7));
+
+    // what would have happened without the cut: thin grey lines
+    var idx = []; for (i = 0; i < n; i++) idx.push(i);
+    var px = function (arr) { return arr.map(function (k) { return g[k]; }); };
+    drawSeries(ctx, idx, px(st.noB), X, Y, css("--mono-line"), [2, 3], 1.2);
+    drawSeries(ctx, idx, px(st.noA), X, Y, css("--mono-line"), [2, 3], 1.2);
+    // what did happen
+    drawSeries(ctx, idx, px(st.withB), X, Y, css("--firm-b"), [6, 4], s.line + 0.6);
+    drawSeries(ctx, idx, px(st.withA), X, Y, css("--firm-a"), [], s.line + 0.6);
+    function dots(arr, color, square) {
+      ctx.save(); ctx.fillStyle = color;
+      arr.forEach(function (k, j) {
+        var x = X(j), y = Y(g[k]), r = square ? 3.2 : 3.6;
+        ctx.beginPath();
+        if (square) ctx.rect(x - r, y - r, 2 * r, 2 * r); else ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+    dots(st.withB, css("--firm-b"), true);
+    dots(st.withA, css("--firm-a"), false);
+
+    // labels on the key moments, with a backing so they stay readable over the lines
+    function tag(text, x, y, color, align) {
+      ctx.save(); ctx.font = "600 " + s.small + "px " + mono;
+      var w = ctx.measureText(text).width + 8, h = s.small + 6;
+      var bx = align === "right" ? x - w : align === "center" ? x - w / 2 : x;
+      bx = Math.max(2, Math.min(bx, c.w - w - 2));
+      var by = Math.max(2, Math.min(y - h / 2, c.h - h - 2));
+      ctx.fillStyle = css("--panel"); ctx.globalAlpha = 0.92; ctx.fillRect(bx, by, w, h);
+      ctx.globalAlpha = 1; ctx.fillStyle = color; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+      ctx.fillText(text, bx + 4, by + h / 2); ctx.restore();
+    }
+    // a tag goes below its point, or above it when the point is near the bottom of the chart
+    function near(p) { var y = Y(p); return y + f * 1.3 > top + plotH - f ? y - f * 1.3 : y + f * 1.3; }
+    tag("A cuts to " + price(g[st.withA[1]]), X(1) + 8, near(g[st.withA[1]]), css("--firm-a"), "left");
+    var minI = -1;
+    for (i = 2; i < n; i++) if (st.lowB[i] && (minI < 0 || st.withB[i] < st.withB[minI])) minI = i;
+    if (minI > 0) tag("B hits back: " + price(g[st.withB[minI]]), X(minI) + 8, near(g[st.withB[minI]]), css("--firm-b"), "left");
+    if (st.back > 0) tag(narrow ? "normal" : "back to normal", X(st.back), top - f * 1.1, css("--muted"), "center");
+    tag("forced cut", X(1), top - f * 1.1, css("--ceiling"), "center");
+  }
+
+  function showCutStory() {
+    var r = state.cut;
+    els.cutSummary.innerHTML = ""; els.cutRounds.innerHTML = ""; els.cutDetails.hidden = true;
+    if (!r || r.skipped) return;
+    var st = cutStory(r), g = st.g;
+    var pills = [
+      [st.punished ? "Punished: yes" : "Punished: no", st.punished ? "pill-yes" : "pill-no"],
+      [st.overshoot ? "Overshooting: yes" : "Overshooting: no", st.overshoot ? "pill-yes" : "pill-no"],
+      [st.back > 0 ? "Back to normal: after " + (st.back - 1) + " rounds" + (st.shifted ? " (out of step)" : "") : "Back to normal: not within 15 rounds", "pill-info"],
+      [st.paid ? "Did the cut pay off? Yes" : "Did the cut pay off? No", st.paid ? "pill-no" : "pill-yes"]
+    ];
+    pills.forEach(function (p) {
+      var sp = document.createElement("span"); sp.className = "pill " + p[1]; sp.textContent = p[0];
+      els.cutSummary.appendChild(sp);
+    });
+    for (var i = 0; i < st.n; i++) {
+      var tr = document.createElement("tr");
+      if (i === 1) tr.className = "row-cut"; else if (st.lowB[i]) tr.className = "row-punish";
+      [i === 0 ? "before" : i === 1 ? "cut" : "+" + (i - 1), price(g[st.withA[i]]), price(g[st.withB[i]]), roundNote(st, i)]
+        .forEach(function (v, j) { var td = document.createElement("td"); td.textContent = v; if (j === 3) td.className = "note-cell"; tr.appendChild(td); });
+      els.cutRounds.appendChild(tr);
+    }
+    els.cutDetails.hidden = false;
   }
 
   // ------------------------------------------------------------------ messages from the engine
@@ -249,6 +406,11 @@
       log("Prices settled: Firm A " + price(m.priceA) + ", Firm B " + price(m.priceB) +
           (m.cycleLength > 1 ? " on average (a repeating pattern of " + m.cycleLength + " rounds)" : "") +
           ". Profit gain " + m.gain.toFixed(2) + " (0 = competition, 1 = monopoly).");
+      log(m.cycleLength > 1
+        ? "Pattern: the firms take turns in a " + m.cycleLength + "-round cycle instead of holding one price. See \"What the patterns mean\" below."
+        : Math.abs(m.priceA - m.priceB) > 1e-9
+          ? "Pattern: each firm holds one steady price, but not the same one. See \"What the patterns mean\" below."
+          : "Pattern: both firms hold the same steady price. See \"What the patterns mean\" below.");
       if (m.roundsPerSecond) log("Speed check: about " + (m.roundsPerSecond / 1e6).toFixed(1) + " million rounds per second of computing.");
       els.note.textContent = "SETTLED";
       els.cut.disabled = false;
@@ -261,18 +423,17 @@
         els.cutNote.textContent = "No cut to test: Firm A is already at its most profitable price for this round.";
         log("Forced cut: nothing to test, Firm A is already at its best one-round price.");
       } else {
-        var answer = g[r.withCut[1][1]], was = g[r.before[1]], back = -1;
-        for (var i = 1; i < r.withCut.length; i++) {
-          if (r.withCut[i][0] === r.without[i][0] && r.withCut[i][1] === r.without[i][1]) { back = i; break; }
-        }
-        var text = "Firm A cut from " + price(g[r.before[0]]) + " to " + price(g[r.cut]) + ". Firm B answered with " +
-          price(answer) + (answer < was - 1e-9 ? " (a punishment)" : " (no punishment)") + ". " +
-          (back > 0 ? "Prices were back to normal after " + back + " rounds. " : "Prices were not back to normal within 15 rounds. ") +
+        var st = cutStory(r);
+        var text = "Firm A was forced to cut from " + price(g[st.noA[1]]) + " to " + price(g[r.cut]) + ". " +
+          (st.punished ? "Firm B hit back by cutting too (a punishment). " : "Firm B did not hit back. ") +
+          (st.overshoot ? "Both prices fell below the cut price (overshooting). " : "") +
+          (st.back > 0 ? "Prices were back to normal after " + (st.back - 1) + " rounds" + (st.shifted ? ", though the repeating pattern ended up a few rounds out of step. " : ". ")
+                       : "Prices were not back to normal within 15 rounds. ") +
           (r.payoffChange > 0 ? "The cut paid off for Firm A." : "The cut did not pay off for Firm A.");
         els.cutNote.textContent = text;
         log("Forced cut. " + text);
       }
-      drawCut();
+      drawCut(); showCutStory();
     }
   }
 
@@ -317,7 +478,7 @@
     engine.send({ type: "init", market: market, opts: { ceiling: state.ceiling, seed: seed } });
     engine.send({ type: "speed", perTick: Number(els.speed.value) });
     log("Ready: two programs, " + ceilingName(state.ceiling) + ". Press Play.");
-    drawChart(); drawCut(); syncButtons();
+    drawChart(); drawCut(); showCutStory(); syncButtons();
   }
 
   function boot() { if (market && engine) reset(); }
@@ -334,6 +495,13 @@
   els.ceiling.addEventListener("change", reset);
   els.speed.addEventListener("change", function () { engine.send({ type: "speed", perTick: Number(els.speed.value) }); });
   els.cut.addEventListener("click", function () { engine.send({ type: "cut" }); });
+  // "What do these patterns mean?" scrolls to the guide (a #link would switch pages instead)
+  document.querySelectorAll("[data-scroll]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var target = document.getElementById(b.getAttribute("data-scroll"));
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
   window.addEventListener("resize", function () { drawChart(); drawCut(); });
   window.addEventListener("hashchange", function () { setTimeout(function () { drawChart(); drawCut(); }, 0); });
   new MutationObserver(function () { drawChart(); drawCut(); })
