@@ -29,7 +29,7 @@ I'm writing for readers who haven't studied economics, so here are the terms I u
 - **Tacit collusion.** Keeping prices high together with no agreement and no communication. "Tacit" means unspoken.
 - **Punishment.** A price cut made in answer to a rival's price cut. The threat of it is what holds tacit collusion together.
 - **Price ceiling.** A maximum price set by law. Sellers can charge less, never more.
-- **Focal point.** An obvious choice that everyone expects everyone else to make, like heading for the main entrance when you lose your friends in a shopping centre.
+- **Focal point.** An obvious choice that everyone expects everyone else to make, like heading for the main entrance when you lose your friends in a shopping centre (Schelling, 1960).
 - **Q-learning.** A simple kind of artificial intelligence (AI) that learns by trial and error. It keeps a table of scores, one for each price it could charge in each situation, and updates the scores from the profit it actually makes (Sutton & Barto, 2018).
 
 ## 3. Literature review
@@ -40,7 +40,7 @@ I'm writing for readers who haven't studied economics, so here are the terms I u
 
 **Reasons for doubt.** Not everyone accepts that these high prices are real collusion. Some of them may come from programs that stopped exploring too early, not from any strategy (Abada & Lambin, 2023; den Boer et al., 2026). Lopes de Moraes and De-Losso (2026) point out that the usual punishment test only checks one kind of price cut, and that a smarter cut would often pay off, so the punishment may scare off less than it seems. Asker et al. (2022) show that small design choices in the program can move prices a lot. I took these doubts seriously when planning the method. I include a control group of programs that can't punish, and I run the punishment test at every ceiling.
 
-**Ceilings as meeting points.** Knittel and Stango (2003) studied credit-card interest rates in the US in the 1980s, when many states set a legal maximum. A large share of card issuers charged exactly that maximum, even where competition should have pushed the rate lower, and the authors read this as tacit collusion at the ceiling. Between 1975 and 1982, roughly half of US banks charged the same 18% rate, which was also their legal cap (Herkenhoff & Raveendranathan, 2020). On the policy side, Johnson et al. (2023) show that a marketplace's own rules can cut collusion between pricing programs.
+**Ceilings as meeting points.** The idea goes back to Schelling (1960), who showed that people who can't talk to each other can still coordinate by picking the choice that stands out, which he called a focal point. Knittel and Stango (2003) studied credit-card interest rates in the US in the 1980s, when many states set a legal maximum. A large share of card issuers charged exactly that maximum, even where competition should have pushed the rate lower, and the authors read this as tacit collusion at the ceiling. Between 1975 and 1982, roughly half of US banks charged the same 18% rate, which was also their legal cap (Herkenhoff & Raveendranathan, 2020). On the policy side, Johnson et al. (2023) show that a marketplace's own rules can cut collusion between pricing programs.
 
 **The closest study, and the gap.** Dhanda (2026), in a preprint that hasn't been peer reviewed yet, put large language model (LLM) agents in the same market. When a price cap was announced to them, it became a focal point and the agents settled just below it. A cap that simply blocked higher prices, without being announced, didn't have that effect. A Q-learning program can't read an announcement, so the only kind of cap it can ever meet is the second kind. The open question is whether a learning program still drifts towards a ceiling it can't read. I haven't found a published study that tests a price ceiling on Q-learning pricing programs. An open-source toolkit released in 2026 does include both Calvano-style programs and price caps (Cheng, 2026), so before I submit I'll check it, and the wider literature, again for any published results like mine.
 
@@ -76,7 +76,7 @@ I'm writing for readers who haven't studied economics, so here are the terms I u
 
 ## 6. Experiments and sources of data
 
-My data are my own simulation results, compared against the published studies above. I run four experiments on Google Colab, a free cloud computing service.
+My data are my own simulation results, compared against the published studies above. I will run four experiments on Google Colab, a free cloud computing service.
 
 | Experiment | Settings | Runs |
 | --- | --- | --- |
@@ -126,10 +126,10 @@ No people or personal data are involved. All the data come from simulation, and 
 ## 11. Outputs
 
 1. **Research article.** A long article (over 1,500 words), written in Google Docs in Ubuntu size 11, with APA references. My planned structure:
-   - **Part I.** Introduction: competition, collusion and tacit collusion explained, and my research question.
-   - **Part II.** The experiment and the main results: what ceilings do to prices, profits and punishment.
-   - **Part III.** Other explanations and limits: the control and training-effect experiments, and the doubts raised in the literature.
-   - **Part IV.** What the findings mean for regulators and for competition law.
+   - **Introduction**: competition, collusion and tacit collusion explained, and my research question.
+   - **The experiment and the main results**: what ceilings do to prices, profits and punishment.
+   - **Other explanations and limits**: the control and training-effect experiments, and the doubts raised in the literature.
+   - **What the findings mean** for regulators and for competition law.
 2. **Code and data.** A repository with the model, the experiments, the saved results and the code that redraws every figure, so anyone can repeat the study.
 3. **Interactive website.** A site in plain HTML, CSS and JavaScript where readers can watch two programs learn prices in their browser, pick a ceiling and force a price cut. Its model is tested against the Python results.
 
@@ -180,6 +180,8 @@ Knittel, C. R., & Stango, V. (2003). Price ceilings as focal points for tacit co
 Lopes de Moraes, K., & De-Losso, R. (2026, November). *Algorithmic collusion without deterrence: Auditing the punishment mechanism in Q-learning pricing agents* [Paper presentation]. 7th ACM International Conference on AI in Finance (ICAIF '26), Milan, Italy. https://arxiv.org/abs/2610.21867
 
 Ofgem. (2018, November 6). *Energy price cap will give 11 million a fairer deal from 1 January* [Press release]. https://www.ofgem.gov.uk/press-release/energy-price-cap-will-give-11-million-fairer-deal-1-january
+
+Schelling, T. C. (1960). *The strategy of conflict*. Harvard University Press.
 
 Schildknecht, J. (2026). Tacit algorithmic collusion: A replication of Calvano et al. (American Economic Review, 2020). *Journal of Comments and Replications in Economics, 5*. https://doi.org/10.18718/81781.58
 

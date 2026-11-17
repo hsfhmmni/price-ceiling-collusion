@@ -54,6 +54,10 @@ Lopes de Moraes, K., & De-Losso, R. (2026, November). *Algorithmic collusion wit
 
 > Corrected: the second author's name is De-Losso (hyphenated); conference details taken from the arXiv record (submitted 15 October 2026). Finds that the standard one-round price-cut test is unprofitable, but a better-chosen deviation would pay, so punishment may not truly deter.
 
+Schelling, T. C. (1960). *The strategy of conflict*. Harvard University Press.
+
+> Added 17 November 2026. The classic source of the focal-point idea: people who can't communicate coordinate on the option that stands out (his example is friends meeting at Grand Central Station at noon). It is the root of hypothesis H1.
+
 Schildknecht, J. (2026). Tacit algorithmic collusion: A replication of Calvano et al. (American Economic Review, 2020). *Journal of Comments and Replications in Economics, 5*. https://doi.org/10.18718/81781.58
 
 > Corrected: the title is "A replication of", not "A replication study of", and the DOI is added (DataCite record; volume 5, issue 2026-7). Source of the checkpoint values (profit gain 0.863, price 1.802), which were read from the article itself; the article page does not repeat them.
