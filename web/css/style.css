@@ -211,8 +211,9 @@ main { padding: var(--gutter); max-width: 1400px; margin: 0 auto; }
 
 /* ------------------------------------------------------------- live simulator */
 .chart-wrap { padding: 10px; }
-.chart { display: block; width: 100%; height: 300px; }
-.chart.small-chart { height: 120px; margin-top: 8px; }
+/* The chart's height follows the screen: taller on a tall window, never tiny or huge. */
+.chart { display: block; width: 100%; height: clamp(280px, 46vh, 520px); }
+.chart.small-chart { height: clamp(120px, 18vh, 180px); margin-top: 8px; }
 .legend { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
 .key { display: inline-block; width: 22px; height: 0; vertical-align: middle; margin: 0 6px 0 0; border-top: 2px solid var(--firm-a); }
 .key-b { border-top: 2px dashed var(--firm-b); margin-left: 12px; }
@@ -275,7 +276,8 @@ main:focus { outline: none; }
   .tick-note { display: none; }
   .grid-live, .grid-two { grid-template-columns: minmax(0, 1fr); }
   .placeholder.tall { min-height: 200px; }
-  .chart { height: 240px; }
+  .chart { height: clamp(230px, 40vh, 340px); }
+  .chart.small-chart { height: 130px; }
   /* the pictures shrink on a phone: keep the line names readable, drop the small notes */
   .story-art text { font-size: 19px; }
   .story-art .s-note { display: none; }

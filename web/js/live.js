@@ -76,20 +76,67 @@
     return { ctx: ctx, w: w, h: h };
   }
 
-  function refLine(ctx, y, x0, x1, color, dash, label, inside) {
+  // Text and line sizes follow the chart's width, so a big chart gets big labels and a
+  // phone-sized chart keeps them compact.
+  function scaleFor(w) {
+    var f = Math.max(11, Math.min(15, Math.round(w / 70)));
+    return { font: f, small: Math.max(10, f - 2), line: w < 520 ? 1.8 : 2.2 };
+  }
+
+  // The price range the chart shows. Under a ceiling, prices above it cannot happen, so the
+  // chart zooms in on the prices that can, instead of leaving most of its height empty.
+  function priceRange() {
+    var g = market.grid, step = g[1] - g[0];
+    var lo = g[0] - step;
+    var hi = state.ceiling === null ? g[g.length - 1] + step
+                                    : Math.max(g[state.ceiling], market.benchmarks.p_n) + 1.5 * step;
+    if (hi - lo < 5 * step) hi = lo + 5 * step;
+    return { lo: lo, hi: hi };
+  }
+
+  // A round gap between axis numbers (0.01, 0.02, 0.05, ...) that gives at most maxTicks numbers.
+  function niceStep(span, maxTicks) {
+    var steps = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5];
+    for (var i = 0; i < steps.length; i++) if (span / steps[i] <= maxTicks) return steps[i];
+    return 1;
+  }
+
+  // Reference lines (competitive price, monopoly price, ceiling) and their labels. Labels sit in
+  // the right margin on a wide chart and inside the chart on a narrow one, and are nudged apart
+  // when two lines are close together so they never overlap.
+  function drawReferences(ctx, refs, x0, x1, f, inside, yMin, yMax) {
+    var gap = f * 1.3, i;
+    refs.sort(function (a, b) { return a.y - b.y; });
+    refs.forEach(function (r) { r.ly = inside ? r.y - f * 0.8 : r.y; });
+    for (i = 1; i < refs.length; i++) if (refs[i].ly - refs[i - 1].ly < gap) refs[i].ly = refs[i - 1].ly + gap;
+    for (i = refs.length - 1; i >= 0; i--) {                       // keep the labels on the chart
+      var cap = (i === refs.length - 1 ? yMax : refs[i + 1].ly - gap);
+      if (refs[i].ly > cap) refs[i].ly = cap;
+      if (refs[i].ly < yMin) refs[i].ly = yMin;
+    }
     ctx.save();
-    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.2; ctx.setLineDash(dash);
-    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
-    ctx.setLineDash([]); ctx.font = "11px " + css("--font-mono");
-    if (inside) { ctx.textAlign = "right"; ctx.textBaseline = "bottom"; ctx.fillText(label, x1 - 2, y - 3); }
-    else { ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(label, x1 + 6, y); }
+    ctx.font = f + "px " + css("--font-mono"); ctx.textBaseline = "middle";
+    refs.forEach(function (r) {
+      ctx.strokeStyle = r.color; ctx.lineWidth = 1.3; ctx.setLineDash(r.dash);
+      ctx.beginPath(); ctx.moveTo(x0, r.y); ctx.lineTo(x1, r.y); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    refs.forEach(function (r) {
+      if (inside) {
+        var w = ctx.measureText(r.label).width;
+        ctx.fillStyle = css("--panel"); ctx.fillRect(x1 - w - 8, r.ly - f * 0.65, w + 8, f * 1.3);
+        ctx.fillStyle = r.color; ctx.textAlign = "right"; ctx.fillText(r.label, x1 - 3, r.ly);
+      } else {
+        ctx.fillStyle = r.color; ctx.textAlign = "left"; ctx.fillText(r.label, x1 + 8, r.ly);
+      }
+    });
     ctx.restore();
   }
 
-  function drawSeries(ctx, xs, ys, X, Y, color, dash) {
+  function drawSeries(ctx, xs, ys, X, Y, color, dash, width) {
     if (!xs.length) return;
     ctx.save();
-    ctx.strokeStyle = color; ctx.lineWidth = 1.8; ctx.setLineDash(dash); ctx.lineJoin = "round";
+    ctx.strokeStyle = color; ctx.lineWidth = width || 1.8; ctx.setLineDash(dash); ctx.lineJoin = "round";
     ctx.beginPath();
     for (var i = 0; i < xs.length; i++) { if (i) ctx.lineTo(X(xs[i]), Y(ys[i])); else ctx.moveTo(X(xs[i]), Y(ys[i])); }
     ctx.stroke();
@@ -99,53 +146,72 @@
   function drawChart() {
     if (!market) return;
     var c = sizeCanvas(els.chart), ctx = c.ctx;
-    var narrow = c.w < 520;
-    var left = 50, right = narrow ? 10 : 92, top = 12, bottom = 40;
-    var g = market.grid, lo = g[0] - 0.03, hi = g[g.length - 1] + 0.03;
+    var narrow = c.w < 520, s = scaleFor(c.w), f = s.font, mono = css("--font-mono");
+    // margins grow with the text size, so labels always have room
+    var left = Math.round(f * 4.6), right = narrow ? 10 : Math.round(f * 8.4);
+    var top = Math.round(f * 1.2), bottom = Math.round(f * 3.6);
+    var plotW = c.w - left - right, plotH = c.h - top - bottom;
+    var range = priceRange(), lo = range.lo, hi = range.hi, g = market.grid;
     var xmax = Math.max(state.t, 200000);
-    var X = function (t) { return left + (c.w - left - right) * t / xmax; };
-    var Y = function (p) { return top + (c.h - top - bottom) * (hi - p) / (hi - lo); };
+    var X = function (t) { return left + plotW * t / xmax; };
+    var Y = function (p) { return top + plotH * (hi - p) / (hi - lo); };
     var muted = css("--muted"), border = css("--border");
 
-    ctx.font = "11px " + css("--font-mono"); ctx.fillStyle = muted; ctx.strokeStyle = border; ctx.lineWidth = 1;
+    // price axis: as many round numbers as the height comfortably holds
+    var step = niceStep(hi - lo, Math.max(3, Math.min(8, Math.floor(plotH / (f * 2.6)))));
+    var decimals = step < 0.1 ? 2 : 1;
+    ctx.font = f + "px " + mono; ctx.fillStyle = muted; ctx.strokeStyle = border; ctx.lineWidth = 1;
     ctx.textAlign = "right"; ctx.textBaseline = "middle";
-    for (var p = 1.5; p < hi; p += 0.1) {
+    for (var n = Math.ceil(lo / step - 1e-9); n * step <= hi + 1e-9; n++) {
+      var p = n * step;
       ctx.beginPath(); ctx.moveTo(left, Y(p)); ctx.lineTo(c.w - right, Y(p)); ctx.stroke();
-      ctx.fillText(p.toFixed(1), left - 6, Y(p));
+      ctx.fillText(p.toFixed(decimals), left - 7, Y(p));
     }
-    ctx.textBaseline = "top";
-    var ticks = narrow ? 2 : 4;
-    for (var k = 0; k <= ticks; k++) {
-      ctx.textAlign = k === 0 ? "left" : k === ticks ? "right" : "center";
-      ctx.fillText(fmtRounds(xmax * k / ticks), X(xmax * k / ticks), c.h - bottom + 6);
-    }
-    ctx.textAlign = "center";
-    ctx.fillText("rounds played", left + (c.w - left - right) / 2, c.h - bottom + 22);
     ctx.save();
-    ctx.translate(8, top + (c.h - top - bottom) / 2); ctx.rotate(-Math.PI / 2);
-    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("price", 0, 0);
+    ctx.translate(Math.round(f * 0.75), top + plotH / 2); ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = "center"; ctx.fillText("price", 0, 0);
     ctx.restore();
 
-    refLine(ctx, Y(market.benchmarks.p_n), left, c.w - right, css("--nash"), [2, 3], narrow ? "competitive price" : "competitive", narrow);
-    refLine(ctx, Y(market.benchmarks.p_m), left, c.w - right, css("--mono-line"), [2, 3], narrow ? "monopoly price" : "monopoly", narrow);
-    if (state.ceiling !== null) refLine(ctx, Y(g[state.ceiling]), left, c.w - right, css("--ceiling"), [8, 3, 2, 3], "ceiling", narrow);
+    // rounds axis: more numbers on a wide chart, fewer on a narrow one
+    var ticks = Math.max(2, Math.min(6, Math.floor(plotW / (f * 9))));
+    ctx.textBaseline = "top";
+    for (var k = 0; k <= ticks; k++) {
+      ctx.textAlign = k === 0 ? "left" : k === ticks ? "right" : "center";
+      ctx.fillText(fmtRounds(xmax * k / ticks), X(xmax * k / ticks), c.h - bottom + Math.round(f * 0.6));
+    }
+    ctx.textAlign = "center";
+    ctx.fillText("rounds played", left + plotW / 2, c.h - bottom + Math.round(f * 2.1));
 
-    drawSeries(ctx, hist.t, hist.b, X, Y, css("--firm-b"), [6, 4]);
-    drawSeries(ctx, hist.t, hist.a, X, Y, css("--firm-a"), []);
+    var b = market.benchmarks, refs = [];
+    refs.push({ y: Y(b.p_n), color: css("--nash"), dash: [2, 3], label: narrow ? "competitive price" : "competitive" });
+    if (b.p_m <= hi) refs.push({ y: Y(b.p_m), color: css("--mono-line"), dash: [2, 3], label: narrow ? "monopoly price" : "monopoly" });
+    if (state.ceiling !== null) refs.push({ y: Y(g[state.ceiling]), color: css("--ceiling"), dash: [8, 3, 2, 3], label: "ceiling" });
+    drawReferences(ctx, refs, left, c.w - right, f, narrow, top + f * 0.7, top + plotH - f * 0.7);
+    if (b.p_m > hi) {                 // zoomed in under a low ceiling: say where the monopoly price is
+      ctx.save();
+      ctx.font = s.small + "px " + mono; ctx.fillStyle = css("--mono-line");
+      ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.fillText("↑ monopoly price " + b.p_m.toFixed(2) + " is above this chart", left + 6, top + 4);
+      ctx.restore();
+    }
+
+    drawSeries(ctx, hist.t, hist.b, X, Y, css("--firm-b"), [6, 4], s.line);
+    drawSeries(ctx, hist.t, hist.a, X, Y, css("--firm-a"), [], s.line);
   }
 
   function drawCut() {
     var c = sizeCanvas(els.cutChart), ctx = c.ctx;
     if (!state.cut || !market) return;
-    var r = state.cut, g = market.grid, left = 34, right = 8, top = 8, bottom = 22;
+    var r = state.cut, g = market.grid, fs = scaleFor(c.w * 2).small;
+    var left = Math.round(fs * 3.6), right = 8, top = 8, bottom = Math.round(fs * 2.2);
     var a = [g[r.before[0]]].concat(r.withCut.map(function (x) { return g[x[0]]; }));
     var b = [g[r.before[1]]].concat(r.withCut.map(function (x) { return g[x[1]]; }));
     var all = a.concat(b), lo = Math.min.apply(null, all) - 0.03, hi = Math.max.apply(null, all) + 0.03;
     var X = function (i) { return left + (c.w - left - right) * i / (a.length - 1); };
     var Y = function (p) { return top + (c.h - top - bottom) * (hi - p) / (hi - lo); };
-    ctx.font = "10px " + css("--font-mono"); ctx.fillStyle = css("--muted");
+    ctx.font = fs + "px " + css("--font-mono"); ctx.fillStyle = css("--muted");
     ctx.textAlign = "right"; ctx.textBaseline = "middle";
-    ctx.fillText(hi.toFixed(2), left - 4, top + 4); ctx.fillText(lo.toFixed(2), left - 4, c.h - bottom - 4);
+    ctx.fillText(hi.toFixed(2), left - 5, top + fs * 0.5); ctx.fillText(lo.toFixed(2), left - 5, c.h - bottom - fs * 0.5);
     ctx.save();
     ctx.strokeStyle = css("--ceiling"); ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
     ctx.beginPath(); ctx.moveTo(X(1), top); ctx.lineTo(X(1), c.h - bottom); ctx.stroke();
