@@ -76,6 +76,8 @@ def test_holm_adjustment():
 
 
 def test_detectable_difference_matches_review():
-    """Review: 1,000 runs detect about 6 points; 200 runs about 14 (13 tests, p0 = 0.5)."""
-    assert metrics.detectable_difference(0.5, 1000, n_tests=13) == pytest.approx(0.07, abs=0.015)
+    """Analysis plan, section 3 (13 tests, shares near 50%): about 5.5 points with 2,000 runs,
+    about 8 with 1,000, about 15 with 200."""
+    assert metrics.detectable_difference(0.5, 2000, n_tests=13) == pytest.approx(0.055, abs=0.003)
+    assert metrics.detectable_difference(0.5, 1000, n_tests=13) == pytest.approx(0.078, abs=0.003)
     assert metrics.detectable_difference(0.5, 200, n_tests=13) == pytest.approx(0.15, abs=0.03)

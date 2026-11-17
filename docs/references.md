@@ -1,33 +1,63 @@
 # References
 
-Checked on 11 November 2026. Recheck the novelty question (has anyone published Q-learning results under a price cap?) just before submission, including the llmarket toolkit and Google Scholar.
+Written in **APA style, 7th edition** (see [article-guidelines.md](article-guidelines.md)), in alphabetical order as APA requires. The indented line under each entry is a note for this project and is not part of the reference.
 
-1. Calvano, E., Calzolari, G., Denicolò, V. and Pastorello, S. (2020). Artificial Intelligence, Algorithmic Pricing, and Collusion. *American Economic Review*, 110(10), 3267–3297.
-   The baseline model this project reproduces. A free accepted manuscript is available.
-2. Knittel, C. R. and Stango, V. (2003). Price Ceilings as Focal Points for Tacit Collusion: Evidence from Credit Cards. *American Economic Review*, 93(5), 1703–1729.
-   Real-world evidence that a legal ceiling can become a meeting point.
-3. Assad, S., Clark, R., Ershov, D. and Xu, L. (2024). Algorithmic Pricing and Competition: Empirical Evidence from the German Retail Gasoline Market. *Journal of Political Economy*, 132(3), 723–771.
-   The 28% margin figure comes from the 2020 working paper version.
-4. Dhanda, K. (2026). A Price Cap Can Act as a Focal Point for LLM Pricing Agents: Evidence from a Repeated Bertrand Duopoly. Preprint, Research Square (not peer reviewed).
-   Closest study; uses large language model (LLM) agents with caps of 1.55–1.90.
-5. den Boer, A. V., Meylahn, J. M. and Schinkel, M. P. (2022). Artificial Collusion: Examining Supracompetitive Pricing by Q-learning Algorithms. Tinbergen Institute Discussion Paper TI 2022-067/VII.
-   Argues some high prices come from too little exploration rather than strategy.
-6. Lopes de Moraes, K. and De Losso, R. (2026). Algorithmic Collusion Without Deterrence: Auditing the Punishment Mechanism in Q-Learning Pricing Agents. ICAIF 2026.
-   Questions whether punishments really deter price cuts; reuses the same setup.
-7. Schildknecht, J. (2026). Tacit Algorithmic Collusion: A Replication Study of Calvano et al. (American Economic Review, 2020). *Journal of Comments and Replications in Economics*, 5.
-   Includes Python code worth comparing against.
-8. Sutton, R. S. and Barto, A. G. (2018). *Reinforcement Learning: An Introduction*, 2nd edition. MIT Press.
-   Standard textbook for Q-learning.
-9. llmarket (2026). An open-source market simulation toolkit.
-   Lists Calvano-style agents and price regulation among its features; check before submission whether results under a cap have been published with it.
+First checked on 11 November 2026; related work added 13 November 2026 and checked against each journal's page. Before submission: recheck the novelty question (has anyone published Q-learning results under a price cap?), including the llmarket toolkit and Google Scholar, and add the missing DOI links marked below.
 
-## Related work (added 13 November 2026, each checked against the journal's page)
+Abada, I., & Lambin, X. (2023). Artificial intelligence: Can seemingly collusive outcomes be avoided? *Management Science, 69*(9), 5042–5065. https://doi.org/10.1287/mnsc.2022.4623
 
-10. Klein, T. (2021). Autonomous Algorithmic Collusion: Q-Learning under Sequential Pricing. *RAND Journal of Economics*, 52(3), 538–558. doi:10.1111/1756-2171.12383.
-    Q-learning agents that take turns setting prices also learn to price above the competitive level.
-11. Asker, J., Fershtman, C. and Pakes, A. (2022). Artificial Intelligence, Algorithm Design, and Pricing. *AEA Papers and Proceedings*, 112, 452–456. doi:10.1257/pandp.20221059.
-    Shows that how the learning program is designed changes prices a lot, a reminder that results depend on design choices.
-12. Abada, I. and Lambin, X. (2023). Artificial Intelligence: Can Seemingly Collusive Outcomes Be Avoided? *Management Science*, 69(9), 5042–5065. doi:10.1287/mnsc.2022.4623.
-    Finds that high prices can come from incomplete exploration rather than true collusion; relevant to why memoryless agents also price high here.
-13. Johnson, J. P., Rhodes, A. and Wildenbeest, M. (2023). Platform Design When Sellers Use Pricing Algorithms. *Econometrica*, 91(5), 1841–1879. doi:10.3982/ECTA19978.
-    A policy angle: a marketplace's rules can reduce algorithmic collusion, as a ceiling might.
+> Finds that high prices can come from incomplete exploration rather than true collusion; relevant to why memoryless agents also price high here.
+
+Asker, J., Fershtman, C., & Pakes, A. (2022). Artificial intelligence, algorithm design, and pricing. *AEA Papers and Proceedings, 112*, 452–456. https://doi.org/10.1257/pandp.20221059
+
+> Shows that how the learning program is designed changes prices a lot, a reminder that results depend on design choices.
+
+Assad, S., Clark, R., Ershov, D., & Xu, L. (2024). Algorithmic pricing and competition: Empirical evidence from the German retail gasoline market. *Journal of Political Economy, 132*(3), 723–771.
+
+> The 28% margin figure comes from the 2020 working paper version. DOI link to add.
+
+Calvano, E., Calzolari, G., Denicolò, V., & Pastorello, S. (2020). Artificial intelligence, algorithmic pricing, and collusion. *American Economic Review, 110*(10), 3267–3297. https://doi.org/10.1257/aer.20190623
+
+> The baseline model this project reproduces. A free accepted manuscript is available.
+
+den Boer, A. V., Meylahn, J. M., & Schinkel, M. P. (2022). *Artificial collusion: Examining supracompetitive pricing by Q-learning algorithms* (Tinbergen Institute Discussion Paper No. TI 2022-067/VII). Tinbergen Institute.
+
+> Argues some high prices come from too little exploration rather than strategy.
+
+Dhanda, K. (2026). *A price cap can act as a focal point for LLM pricing agents: Evidence from a repeated Bertrand duopoly*. Research Square. [Preprint, not peer reviewed]
+
+> Closest study; uses large language model (LLM) agents with caps of 1.55–1.90. Link to add.
+
+Johnson, J. P., Rhodes, A., & Wildenbeest, M. (2023). Platform design when sellers use pricing algorithms. *Econometrica, 91*(5), 1841–1879. https://doi.org/10.3982/ECTA19978
+
+> A policy angle: a marketplace's rules can reduce algorithmic collusion, as a ceiling might.
+
+Klein, T. (2021). Autonomous algorithmic collusion: Q-learning under sequential pricing. *The RAND Journal of Economics, 52*(3), 538–558. https://doi.org/10.1111/1756-2171.12383
+
+> Q-learning agents that take turns setting prices also learn to price above the competitive level.
+
+Knittel, C. R., & Stango, V. (2003). Price ceilings as focal points for tacit collusion: Evidence from credit cards. *American Economic Review, 93*(5), 1703–1729.
+
+> Real-world evidence that a legal ceiling can become a meeting point. DOI link to add.
+
+llmarket. (2026). *llmarket: An open-source market simulation toolkit* [Computer software].
+
+> Lists Calvano-style agents and price regulation among its features; check before submission whether results under a cap have been published with it. Link to add.
+
+Lopes de Moraes, K., & De Losso, R. (2026). Algorithmic collusion without deterrence: Auditing the punishment mechanism in Q-learning pricing agents. In *Proceedings of the ACM International Conference on AI in Finance (ICAIF 2026)*.
+
+> Questions whether punishments really deter price cuts; reuses the same setup. Check the proceedings title and page numbers before submission.
+
+Schildknecht, J. (2026). Tacit algorithmic collusion: A replication study of Calvano et al. (American Economic Review, 2020). *Journal of Comments and Replications in Economics, 5*.
+
+> Includes Python code worth comparing against; source of the 0.863 checkpoint value.
+
+Sutton, R. S., & Barto, A. G. (2018). *Reinforcement learning: An introduction* (2nd ed.). MIT Press.
+
+> Standard textbook for Q-learning.
+
+## In-text citation examples (APA)
+
+- One or two authors: (Knittel & Stango, 2003); Klein (2021) found that…
+- Three or more authors: (Calvano et al., 2020); Assad et al. (2024) found that…
+- A direct quotation also needs a page number: (Calvano et al., 2020, p. 3268).

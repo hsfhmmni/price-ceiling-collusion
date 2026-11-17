@@ -17,8 +17,9 @@
 | Website | Skeleton built: five pages, keyboard navigation, dark and light themes. Simulator not running yet. Not online while the repository is private |
 | Batch runner and Colab notebook | Done 13 Nov: resumable, parallel, tested |
 | Ceiling sweep, memoryless control, training-effect check, punishment tests | Ready to run on Colab |
-| Figures and article | Not started (22 Dec–1 Jan) |
-| Automatic tests | 62 tests, run on every upload |
+| Figure script | Done 17 Nov: `python -m analysis.make_figures` draws Figures 2–7 and the focal-point table from saved results (tested on small test results) |
+| Article | Not started. Guidelines noted in [docs/article-guidelines.md](docs/article-guidelines.md); references in APA 7th style |
+| Automatic tests | 96 tests, run on every upload |
 
 ## What this project asks
 
@@ -43,7 +44,7 @@ Two outcomes are possible:
 | `figures/` | Every figure in the article |
 | `web/` | The interactive website (plain HTML, CSS and JavaScript) |
 | `tests/` | Automatic checks that the model matches the paper |
-| `docs/` | Proposal, website blueprint, **analysis plan** (rules and figures fixed before the experiments), decision log, timeline and references |
+| `docs/` | Proposal, website blueprint, **analysis plan** (rules and figures fixed before the experiments), decision log, timeline, article guidelines and references (APA style) |
 
 ## How to run each part
 
@@ -76,7 +77,7 @@ On Colab, use [experiments/colab/run_experiments.ipynb](experiments/colab/run_ex
 
 **Website:** plain HTML, CSS and JavaScript in `web/`, to be published with GitHub Pages. Publishing is paused while the repository is private. To preview it on your computer, run `python -m http.server 8765 --directory web` and open <http://localhost:8765>. Press F1–F5, or 1–5, to switch pages.
 
-**Redraw figures from saved results:** `python analysis/make_figures.py`. *(Coming soon.)*
+**Redraw figures from saved results:** `python -m analysis.make_figures` (add `--results <folder>` to read results from somewhere else, such as the Google Drive folder).
 
 ## Reproducibility
 
@@ -88,4 +89,4 @@ Code: MIT. Text, figures and data: CC BY 4.0. See [LICENSE](LICENSE).
 
 ## Main reference
 
-Calvano, E., Calzolari, G., Denicolò, V. and Pastorello, S. (2020). Artificial Intelligence, Algorithmic Pricing, and Collusion. *American Economic Review*, 110(10), 3267–3297. Full list: [docs/references.md](docs/references.md).
+Calvano, E., Calzolari, G., Denicolò, V., & Pastorello, S. (2020). Artificial intelligence, algorithmic pricing, and collusion. *American Economic Review, 110*(10), 3267–3297. https://doi.org/10.1257/aer.20190623 Full list: [docs/references.md](docs/references.md).

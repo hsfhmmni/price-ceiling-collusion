@@ -1,10 +1,133 @@
-"""Redraw every article figure from results/.
+"""Redraw every article figure, and the focal-point test table, from saved results.
 
-TODO (22-28 Dec):
-- Figure 2: market price line (benchmarks and ceiling levels)
-- Figure 3: one run over time, with and without a ceiling
-- Figure 4: Delta_c and Delta against ceiling level, with and without memory, binding line marked
-- Figure 5: histograms of settled prices at 3-4 ceiling levels
-- Figure 6: punishment response over 15 rounds
-Figure 1 (learning loop) is hand-drawn.
+    python -m analysis.make_figures                       # reads results/, writes figures/
+    python -m analysis.make_figures --results "G:/My Drive/price-ceiling-collusion/results"
+
+What it needs
+-------------
+* ``<results>/baseline/runs.csv`` and ``<results>/ceiling_sweep/runs.csv`` (required);
+  ``memoryless`` is added to Figure 4 when present.
+* ``<results>/<experiment>/raw/*.npz`` only for Figure 7 (punishment). These stay in Google
+  Drive, so point ``--results`` at the Drive folder to draw Figure 7; otherwise it is skipped.
+
+Figure 1 (the learning loop) is a hand-drawn diagram. Figure 3 reruns two seeds with the price
+path recorded (well under a second). The titles here are neutral descriptions: the style guide
+asks for the finding as the title, which is written once the results have been read.
 """
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")          # draw to files; no window needed
+
+import pandas as pd  # noqa: E402
+
+from analysis import figures as F  # noqa: E402
+from analysis import load_results as L  # noqa: E402
+from analysis import style as S  # noqa: E402
+from model import market, metrics, simulate  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+RECORD_EVERY = 1000
+FIG3_CEILING = 11
+CLOSE_UP = [None, 9, 11, 13]          # settings shown in Figures 6 and 7 (analysis plan, section 10)
+
+
+def focal_table(bench, runs, ceilings) -> pd.DataFrame:
+    """Table B: the focal-point test (H1) at each ceiling, with Holm-adjusted p-values."""
+    base = runs[(None, 1)]
+    rows = []
+    for c in ceilings:
+        x = bench.grid[c]
+        k0 = sum(metrics.is_below(r.cycle_prices, x) for r in base)
+        rs = runs[(c, 1)]
+        k1 = sum(metrics.is_below(r.cycle_prices, x) for r in rs)
+        z, p = metrics.two_proportion_test(k1, len(rs), k0, len(base), "less")
+        rows.append({"ceiling": c, "ceiling_price": round(float(x), 4),
+                     "runs_no_ceiling": len(base), "runs_with_ceiling": len(rs),
+                     "below_share_no_ceiling": round(k0 / len(base), 4),
+                     "below_share_with_ceiling": round(k1 / len(rs), 4),
+                     "binding_share": round(metrics.binding_share([r.cycle for r in base], c), 4),
+                     "z": round(z, 3), "p": p})
+    table = pd.DataFrame(rows)
+    table["p_holm"] = metrics.holm(table["p"].to_numpy())
+    return table
+
+
+def main(argv: list[str] | None = None) -> list[str]:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--results", default=str(ROOT / "results"), help="folder holding the experiment folders")
+    ap.add_argument("--out", default=str(ROOT / "figures"), help="where the figures are written")
+    args = ap.parse_args(argv)
+    results, out = Path(args.results), Path(args.out)
+
+    setup = simulate.Setup.from_config()
+    cfg, b = setup.cfg, setup.bench
+    runs, found = L.load(results, b.grid)
+    if (None, 1) not in runs:
+        raise SystemExit(f"No baseline results in {results}. Run the experiments first (docs/cloud-setup.md).")
+
+    levels = [c for c in cfg["ceiling"]["levels"] if (c, 1) in runs]
+    # Figures 4 and 5 show the ceilings where the adjusted profit gain is trustworthy (plan, section 5)
+    shown = [c for c in levels if market.delta_c_status(cfg, c, b) == "ok"]
+    close = [c for c in CLOSE_UP if (c, 1) in runs]
+    base_seed = cfg["experiment"]["base_seed"]
+    src = (f"{len(runs[(None, 1)]):,} converged runs without a ceiling"
+           + (f", {len(runs[(shown[0], 1)]):,} per ceiling" if shown else "")
+           + f"; seeds {base_seed}+i; experiments: {', '.join(found)}.")
+    S.use()
+    made = []
+
+    def save(fig, name):
+        S.save(fig, name, out)
+        made.append(name)
+
+    save(F.fig_price_line(cfg, b, runs[(None, 1)], "Where each ceiling sits, and how often it binds",
+                          "Each lollipop: share of no-ceiling runs whose settled prices go above that ceiling",
+                          src), "fig2_price_line")
+
+    path_none = simulate.run_one(setup, base_seed, None, record_every=RECORD_EVERY)
+    path_ceil = simulate.run_one(setup, base_seed, FIG3_CEILING, record_every=RECORD_EVERY)
+    save(F.fig_one_run(b, path_none, path_ceil, FIG3_CEILING, cfg["agents"]["beta"], RECORD_EVERY,
+                       "One run from the first round until prices settle",
+                       f"The same seed without a ceiling and with a ceiling; prices averaged over "
+                       f"{RECORD_EVERY * 20:,}-round windows", f"Seed {base_seed}, rerun with the price path recorded."),
+         "fig3_one_run")
+
+    if shown:
+        save(F.fig_main_result(cfg, b, runs, shown + [None], "Average price and profit at each ceiling",
+                               "Average price and profit per firm at each ceiling, with 95% intervals", src),
+             "fig4_main_result")
+        fig5, _, _ = F.fig_focal_test(b, runs, shown, "The focal-point test at each ceiling",
+                                      "Arrows run from no ceiling to with ceiling. Pointing left = pulled up "
+                                      "(a focal point)", src)
+        save(fig5, "fig5_focal_test")
+        tables = results / "tables"
+        tables.mkdir(parents=True, exist_ok=True)
+        focal_table(b, runs, shown).to_csv(tables / "focal_test.csv", index=False)
+        made.append("tables/focal_test.csv")
+
+    if len(close) > 1:
+        save(F.fig_where_settle(b, runs, close, "Where prices settle, with and without a ceiling",
+                                "Each dot is 2.5% of runs (40 dots per row) at the price where they settled; "
+                                "red = at the ceiling", src), "fig6_where_settle")
+        keys = [(c, 1) for c in close]
+        steady = all(any(r.cycle_length == 1 for r in runs[k]) for k in keys)
+        if L.has_greedy(runs, keys) and steady:
+            save(F.fig_punishment(b, runs, setup.profits, close, cfg["agents"]["delta"],
+                                  "What happens after a forced price cut",
+                                  "Change in each price after Firm A is forced to cut once; grey = no-ceiling "
+                                  "response", src), "fig7_punishment")
+        else:
+            print("Figure 7 skipped: it needs the raw files (raw/*.npz). Point --results at the Google Drive folder.")
+
+    print(f"Read {', '.join(found)} from {results}")
+    print(f"Wrote to {out}: {', '.join(made)}")
+    return made
+
+
+if __name__ == "__main__":
+    main()

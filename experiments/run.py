@@ -5,6 +5,7 @@ Usage
     python -m experiments.run baseline                     # Experiment 1 (2,000 runs)
     python -m experiments.run ceiling_sweep --workers 4    # Experiment 2 (13 ceilings x 2,000)
     python -m experiments.run memoryless                   # Experiment 3
+    python -m experiments.run training_check               # training-effect check (3 ceilings)
     python -m experiments.run baseline --runs 200          # smaller pilot
     python -m experiments.run status baseline              # how many batches are finished
     python -m experiments.run combine baseline             # merge batches into runs.csv + summary.csv
@@ -107,7 +108,9 @@ def batches(n_runs: int, batch_size: int) -> list[tuple[int, int, int]]:
 
 
 def _plan(exp: dict, cfg: dict, n_runs: int, batch_size: int) -> dict:
-    model_part = {k: cfg[k] for k in ("market", "price_grid", "agents", "convergence")}
+    # every setting that changes a saved number is part of the fingerprint
+    model_part = {k: cfg[k] for k in ("market", "price_grid", "agents", "convergence",
+                                      "ceiling", "impulse_response")}
     digest = hashlib.sha256(json.dumps(model_part, sort_keys=True).encode()).hexdigest()[:12]
     return {
         "experiment": exp["name"], "n_runs": n_runs, "batch_size": batch_size,
@@ -133,7 +136,7 @@ def summarise(run: simulate.RunResult, setup: simulate.Setup, experiment: str, r
     c = run.ceiling_index
     pi = run.avg_profit
     tests = impulse.impulse_response(run.greedy, run.cycle, setup.profits, c, run.memory_k,
-                                     cfg["agents"]["delta"])
+                                     cfg["agents"]["delta"], cfg["impulse_response"]["rounds_after"])
     done = [t for t in tests if not t.skipped]
     return {
         "experiment": experiment,
@@ -327,7 +330,8 @@ def main(argv: list[str] | None = None) -> None:
         command = argv.pop(0)
     p = argparse.ArgumentParser(prog="python -m experiments.run", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("experiment", help="baseline, ceiling_sweep, memoryless, or a path to a .yaml file")
+    p.add_argument("experiment",
+                   help="baseline, ceiling_sweep, memoryless, training_check, or a path to a .yaml file")
     p.add_argument("--out", default=str(DEFAULT_OUT), help="results folder (default: results/)")
     p.add_argument("--runs", type=int, default=None, help="runs per setting (default: config, 2,000)")
     p.add_argument("--batch-size", type=int, default=None)

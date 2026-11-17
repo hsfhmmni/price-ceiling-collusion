@@ -92,11 +92,11 @@ Memoryless agents cannot punish, yet the pilot shows them pricing high (Δ = 0.9
 
 ## 10. Figures and tables (matplotlib)
 
-All figures are drawn by `analysis/make_figures.py` from the saved summaries in `results/`, so every new batch of results redraws them. Concrete design choices for each figure, with sources, are in [figure-style.md](figure-style.md). The script is built first on **pilot data, by 4 December** (review item S8).
+All figures are drawn by `analysis/make_figures.py` from the saved summaries in `results/`, so every new batch of results redraws them. Concrete design choices for each figure, with sources, are in [figure-style.md](figure-style.md). Run it with `python -m analysis.make_figures`; it also writes Table B to `results/tables/focal_test.csv`. Built and tested on small test results on 17 November (review item S8); Figure 7 needs the raw files, so point `--results` at the Google Drive folder.
 
 ### Shared style (`analysis/style.py`)
 
-- Same colours as the website, colour-blind safe: **Firm A blue, solid line**; **Firm B orange, dashed line**; competitive price green dotted; monopoly price grey dotted; ceiling red dashed.
+- Same colours as the website, chosen to stay distinct under every kind of colour blindness (decision 13 Nov): **Firm A blue, solid line**; **Firm B rose, dashed line**; competitive price indigo dotted; monopoly price slate dotted; ceiling red dash-dot.
 - Memory k = 1 drawn as filled circles; memoryless k = 0 as hollow squares, so the two are told apart without colour.
 - Ceilings on the x-axis are labelled by **price** (1.47 … 1.93), with "none" at the right.
 - Every figure saved twice into `figures/`: PNG at 300 dpi for the article and website, PDF for printing.
@@ -111,7 +111,7 @@ All figures are drawn by `analysis/make_figures.py` from the saved summaries in 
 | 3 | One run over time | Both firms' prices from the first round until they settle, without a ceiling and under ceiling 11, same seed; smoothed over 1,000-round windows | Two stacked line charts sharing the time axis | 1 saved run per panel, with its price path recorded | Intuition |
 | 4 | **Main result** | (a) Average market price and (b) average profit per firm against ceiling, with and without memory, 95% CI error bars, focal-point zone shaded; reference lines for "price = ceiling" and the best profit each ceiling allows. Δ_c is reported in appendix Table A (changed 13 Nov: plain price and profit lead, as section 1 says) | Two stacked dot-and-whisker charts | Experiments 2 and 3 | H2, overall effect |
 | 5 | **Focal-point test** | For each ceiling: share of runs settling below the ceiling, under the ceiling vs with no ceiling; Holm-adjusted significance marked | Paired dots joined by a line per ceiling ("dumbbell") | Experiments 1 and 2 | **H1** |
-| 6 | Where prices settle | Histogram of market prices at no ceiling and ceilings 9, 11, 13; ceiling marked in red | Four small histograms sharing axes | Experiments 1 and 2 | H1, visual |
+| 6 | Where prices settle | Market prices at no ceiling and ceilings 9, 11, 13; each row has 40 dots, each 2.5% of runs, at the price where they settled; runs at the ceiling in red (changed 13 Nov from histograms, so rows with different run counts compare fairly) | Quantile dot plot, four rows sharing one price axis | Experiments 1 and 2 | H1, visual |
 | 7 | Punishment response | Average prices over 15 rounds after the forced cut, at no ceiling and ceilings 9, 11, 13 | Small line charts (cheater vs rival) | Experiment 4 | Is it real collusion? |
 
 ### Tables
@@ -133,7 +133,7 @@ All figures are drawn by `analysis/make_figures.py` from the saved summaries in 
 
 ### What the runner must save for these (by 4 December)
 
-One row per run in `results/<experiment>/runs.parquet` (summaries committed, raw files ignored):
+One row per run in `results/<experiment>/runs.csv` (summaries committed, raw files ignored):
 
 seed, ceiling index, memory, rounds, converged, cycle (as a short text string), cycle length, market price, per-firm average profit, Δ, Δ_c, at ceiling, below ceiling, and the punishment summary (tests, skipped, share paid off, average path).
 
