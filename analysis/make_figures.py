@@ -10,6 +10,9 @@ What it needs
 * ``<results>/<experiment>/raw/*.npz`` only for Figure 7 (punishment). These stay in Google
   Drive, so point ``--results`` at the Drive folder to draw Figure 7; otherwise it is skipped.
 
+Also written: Table A (tables/main_results.csv), Table B (tables/focal_test.csv), Table C
+(tables/checkpoint.csv) and supporting figures S1-S4.
+
 Figure 1 (the learning loop) is a hand-drawn diagram. Figure 3 reruns two seeds with the price
 path recorded (well under a second). The titles here are neutral descriptions: the style guide
 asks for the finding as the title, which is written once the results have been read.
@@ -28,6 +31,7 @@ import pandas as pd  # noqa: E402
 from analysis import figures as F  # noqa: E402
 from analysis import load_results as L  # noqa: E402
 from analysis import style as S  # noqa: E402
+from analysis import supporting as P  # noqa: E402
 from model import market, metrics, simulate  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,7 +81,7 @@ def main(argv: list[str] | None = None) -> list[str]:
     base_seed = cfg["experiment"]["base_seed"]
     src = (f"{len(runs[(None, 1)]):,} converged runs without a ceiling"
            + (f", {len(runs[(shown[0], 1)]):,} per ceiling" if shown else "")
-           + f"; seeds {base_seed}+i; experiments: {', '.join(found)}.")
+           + f"; each setting has its own seeds, starting at {base_seed}; experiments: {', '.join(found)}.")
     S.use()
     made = []
 
@@ -123,6 +127,27 @@ def main(argv: list[str] | None = None) -> list[str]:
                                   "response", src), "fig7_punishment")
         else:
             print("Figure 7 skipped: it needs the raw files (raw/*.npz). Point --results at the Google Drive folder.")
+
+    # ---- tables A and C, supporting figures S1-S4 (analysis plan, section 10)
+    tables = results / "tables"
+    tables.mkdir(parents=True, exist_ok=True)
+    P.table_main(cfg, b, runs, L.converged_shares(results)).to_csv(tables / "main_results.csv", index=False)
+    P.table_checkpoint(runs).to_csv(tables / "checkpoint.csv", index=False)
+    made += ["tables/main_results.csv", "tables/checkpoint.csv"]
+    if levels:
+        save(P.fig_rounds(b, runs, "How long learning takes at each ceiling",
+                          "Rounds until prices settle; box = middle half of runs, line = median", src),
+             "figS1_rounds")
+        save(P.fig_cycle_shares(b, runs, "How runs end at each ceiling",
+                                "Share of runs ending at one steady price, a two-step cycle or a longer cycle",
+                                src), "figS3_cycle_shares")
+        save(P.fig_punish_payoff(b, runs, "How often a forced price cut paid off",
+                                 "Share of tested price cuts that earned the cutting firm more, with 95% intervals",
+                                 src), "figS4_punish_payoff")
+    if (None, 0) in runs and any((c, 0) in runs for c in levels):
+        save(P.fig_memory_change(b, runs, "How far each ceiling moves the average price",
+                                 "Change from each agent type's own no-ceiling average: with memory and memoryless",
+                                 src), "figS2_memory_change")
 
     print(f"Read {', '.join(found)} from {results}")
     print(f"Wrote to {out}: {', '.join(made)}")

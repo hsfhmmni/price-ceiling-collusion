@@ -110,7 +110,7 @@ Four experiments run in priority order. If time runs short, the later ones shrin
 
 Left for further research are sweeping the learning rate and exploration decay, more than two firms, firms with different costs, and deep Q-learning agents.
 
-**Reproducibility.** Every run uses a recorded random seed, so anyone can repeat it and get identical results.
+**Reproducibility.** Every run uses a recorded random seed, so anyone can repeat it and get identical results. Each setting has its own seeds, so runs at different settings are independent.
 
 ## Figures and diagrams
 
@@ -122,7 +122,7 @@ Six figures carry the article; figures 3 to 6 are drawn by code, so every new ba
 | 2 | Market price line | Competitive price, monopoly price and every ceiling level on one axis | Benchmark calculation |
 | 3 | One run over time | Both firms' prices from the first round until they settle, with and without a ceiling | Single run |
 | 4 | Main result | Δc and ordinary profit gain against ceiling level, with error bars, for agents with and without memory, and the line between binding and nonbinding ceilings marked | Ceiling sweep |
-| 5 | Where prices settle | Histogram of settled prices at 3 to 4 ceiling levels; more bunching at a nonbinding ceiling than with no ceiling is evidence of a focal point | Ceiling sweep |
+| 5 | Where prices settle | Dot plot of settled prices with no ceiling and at 3 ceiling levels, each dot standing for the same share of runs; more bunching at a nonbinding ceiling than with no ceiling is evidence of a focal point | Ceiling sweep |
 | 6 | Punishment response | Both prices for 15 rounds after a forced price cut, at chosen ceiling levels | Punishment tests |
 
 Figure 4 is the most important in the article; figure 5 is the clearest single test of the focal-point hypothesis.
@@ -156,7 +156,7 @@ Extras are added only after the article draft is done.
 
 - Sliders for learning rate, exploration decay and discount factor, and a seed box
 - Live profit gain meter from 0 (competitive) to 1 (monopoly)
-- Settled-price histogram that builds up across repeated runs
+- Settled-price dot plot that builds up across repeated runs
 - Q-table heatmap showing which prices each agent currently prefers
 
 ## Timeline

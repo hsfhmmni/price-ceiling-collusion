@@ -52,6 +52,22 @@ def test_faster_decay_means_shorter_runs(tmp_path):
     assert runs["rounds"].mean() < plain_runs["rounds"].mean()
 
 
+def test_every_setting_has_its_own_seeds():
+    """No seed is used twice anywhere in the four experiments (decision 17 Nov 2026)."""
+    n = CFG["experiment"]["n_runs"]
+    firsts = []
+    for name in ("baseline", "ceiling_sweep", "memoryless", "training_check"):
+        exp = R.load_experiment(name)
+        firsts += [R.seed_for(CFG, c, k, exp, 0) for c, k in R.settings(exp, CFG)]
+    assert len(firsts) == 31 and len(set(firsts)) == 31
+    firsts.sort()
+    assert min(b - a for a, b in zip(firsts, firsts[1:])) >= n      # blocks never overlap
+    base = CFG["experiment"]["base_seed"]
+    assert R.seed_for(CFG, None, 1, R.load_experiment("baseline"), 7) == base + 7   # baseline unchanged
+    with pytest.raises(ValueError):
+        R.seed_for(CFG, None, 1, None, CFG["experiment"]["seed_block"])
+
+
 def test_batches_cover_every_run_once():
     b = R.batches(1000, 50)
     assert len(b) == 20 and b[0] == (0, 0, 50) and b[-1] == (19, 950, 1000)
@@ -90,9 +106,11 @@ def test_changed_plan_is_refused(done):
 def test_results_match_a_direct_run(done):
     out, _ = done
     runs, summary = R.combine(TINY, out, quiet=True)
-    assert len(runs) == 8 and sorted(runs["seed"].unique()) == [CFG["experiment"]["base_seed"] + i for i in range(4)]
+    base = CFG["experiment"]["base_seed"]
+    assert len(runs) == 8 and runs["seed"].is_unique
+    assert sorted(runs[runs["ceiling"].astype(str) == "none"]["seed"]) == [base + i for i in range(4)]
     setup = simulate.Setup.from_config(CFG)
-    direct = simulate.run_one(setup, CFG["experiment"]["base_seed"] + 2, 11, 1)
+    direct = simulate.run_one(setup, R.seed_for(CFG, 11, 1, TINY, 2), 11, 1)
     row = runs[(runs["ceiling"].astype(str) == "11") & (runs["run"] == 2)].iloc[0]
     assert row["rounds"] == direct.rounds
     assert row["market_price"] == pytest.approx(float(np.mean(direct.cycle_prices)), abs=1e-6)

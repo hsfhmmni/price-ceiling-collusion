@@ -1,0 +1,185 @@
+"""Tables A and C and supporting figures S1-S4 (docs/analysis-plan.md, section 10).
+
+Everything here takes the ``runs`` dictionary from analysis.load_results:
+(ceiling index or None, memory) -> list of converged runs.
+"""
+from __future__ import annotations
+
+import math
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+from analysis import style as S
+from model import market, metrics
+
+# Published baseline values for Table C. These are other studies' results, not settings:
+# Schildknecht (2026), Table 1, which also quotes Calvano et al. (2020). See docs/references.md.
+PUBLISHED = {
+    "Average profit gain": ("about 0.85", "0.863"),
+    "Median profit gain": ("not stated", "0.895"),
+    "Average settled price": ("not stated", "1.802"),
+    "Average rounds to converge (millions)": ("0.4 to several", "3.76"),
+}
+
+
+def _label(grid, c, sep="\n") -> str:
+    return "none" if c is None else f"{grid[c]:.2f}{sep}({c})"
+
+
+def _order(keys, k):
+    """Ceilings for memory k, lowest first, with no ceiling last."""
+    cs = sorted(c for c, kk in keys if kk == k and c is not None)
+    return cs + ([None] if (None, k) in keys else [])
+
+
+def _prices(rs) -> np.ndarray:
+    return np.array([metrics.market_price(r.cycle_prices) for r in rs])
+
+
+# --------------------------------------------------------------------------- tables
+def table_main(cfg: dict, bench, runs: dict, converged: dict | None = None) -> pd.DataFrame:
+    """Table A: one row per ceiling and memory setting, everything in one place."""
+    g, m = bench.grid, len(bench.grid)
+    base_cycles = [r.cycle for r in runs.get((None, 1), [])]
+    rows = []
+    for k in (1, 0):
+        for c in _order(runs, k):
+            rs = runs[(c, k)]
+            price = metrics.mean_ci95(_prices(rs))
+            profit = metrics.mean_ci95([r.avg_profit.mean() for r in rs])
+            delta = metrics.mean_ci95([r.delta for r in rs])
+            delta_c = metrics.mean_ci95([r.delta_c for r in rs])
+            tests = sum(r.punish_tests for r in rs)
+            paid = [r.punish_paid_off for r in rs if not math.isnan(r.punish_paid_off)]
+            rows.append({
+                "ceiling": "none" if c is None else c,
+                "ceiling_price": "" if c is None else round(float(g[c]), 4),
+                "memory": k,
+                "converged_runs": len(rs),
+                "converged_share": "" if not converged else converged.get((c, k), ""),
+                "mean_rounds": round(float(np.mean([r.rounds for r in rs]))),
+                "market_price": round(price[0], 4), "market_price_ci_low": round(price[1], 4),
+                "market_price_ci_high": round(price[2], 4),
+                "profit": round(profit[0], 4), "profit_ci_low": round(profit[1], 4),
+                "profit_ci_high": round(profit[2], 4),
+                "delta": round(delta[0], 4),
+                "delta_c": "" if math.isnan(delta_c[0]) else round(delta_c[0], 4),
+                "delta_c_status": market.delta_c_status(cfg, c, bench),
+                "at_ceiling_share": "" if c is None else round(float(np.mean(
+                    [metrics.is_at_ceiling(r.cycle, c) for r in rs])), 4),
+                "below_ceiling_share": "" if c is None else round(float(np.mean(
+                    [metrics.is_below(r.cycle_prices, g[c]) for r in rs])), 4),
+                "binding_share": "" if c is None or not base_cycles else round(
+                    metrics.binding_share(base_cycles, c), 4),
+                "cycling_share": round(float(np.mean([r.cycle_length > 1 for r in rs])), 4),
+                "q_table_entries": market.q_entries(c, m, k),
+                "punish_skipped_share": "" if not tests else round(sum(r.punish_skipped for r in rs) / tests, 4),
+                "punish_paid_off_share": "" if not paid else round(float(np.mean(paid)), 4),
+            })
+    return pd.DataFrame(rows)
+
+
+def table_checkpoint(runs: dict) -> pd.DataFrame:
+    """Table C: this project's no-ceiling baseline beside the two published studies."""
+    rs = runs[(None, 1)]
+    delta = np.array([r.delta for r in rs])
+    ours = {
+        "Average profit gain": f"{delta.mean():.3f}",
+        "Median profit gain": f"{np.median(delta):.3f}",
+        "Average settled price": f"{_prices(rs).mean():.3f}",
+        "Average rounds to converge (millions)": f"{np.mean([r.rounds for r in rs]) / 1e6:.2f}",
+    }
+    rows = [{"measure": name, "calvano_et_al_2020": cal, "schildknecht_2026": sch,
+             "this_project": ours[name]} for name, (cal, sch) in PUBLISHED.items()]
+    rows.append({"measure": "Runs", "calvano_et_al_2020": "1,000", "schildknecht_2026": "1,000",
+                 "this_project": f"{len(rs):,}"})
+    return pd.DataFrame(rows)
+
+
+# --------------------------------------------------------------------------- figures
+def _axis(ax, grid, settings, xlabel="Price ceiling (grid point in brackets)"):
+    ax.set_xticks(range(len(settings)))
+    ax.set_xticklabels([_label(grid, c) for c in settings], linespacing=1.3)
+    ax.set_xlabel(xlabel)
+
+
+def fig_rounds(bench, runs, title, subtitle, source):
+    """S1: rounds needed to converge at each ceiling (evidence on the training effect)."""
+    settings = _order(runs, 1)
+    fig, ax = plt.subplots(figsize=(S.WIDTH_FULL, 3.6))
+    data = [np.array([r.rounds for r in runs[(c, 1)]]) / 1e6 for c in settings]
+    ax.boxplot(data, positions=range(len(settings)), widths=0.55, showfliers=False, patch_artist=True,
+               boxprops=dict(facecolor=S.SHADE, edgecolor=S.FIRM_A, linewidth=1.1),
+               medianprops=dict(color=S.FIRM_A, linewidth=1.6),
+               whiskerprops=dict(color=S.FIRM_A, linewidth=1.0), capprops=dict(color=S.FIRM_A, linewidth=1.0))
+    ax.set_ylabel("Rounds to converge (millions)")
+    ax.set_ylim(bottom=0)
+    _axis(ax, bench.grid, settings)
+    S.frame(fig, title, subtitle, source, top=0.80)
+    return fig
+
+
+def fig_memory_change(bench, runs, title, subtitle, source):
+    """S2: change in average price from each agent type's own no-ceiling level."""
+    both = [c for c in _order(runs, 1) if c is not None and (c, 0) in runs]
+    fig, ax = plt.subplots(figsize=(S.WIDTH_FULL, 3.6))
+    ax.axhline(0, color=S.MUTED, lw=0.9, zorder=1)
+    for k, marker, face, name in [(1, "o", S.FIRM_A, "with memory"), (0, "s", "white", "memoryless")]:
+        if (None, k) not in runs:
+            continue
+        own = _prices(runs[(None, k)]).mean()
+        y = [_prices(runs[(c, k)]).mean() - own for c in both]
+        ax.plot(range(len(both)), y, color=S.FIRM_A, lw=1.1, ls="-" if k == 1 else "--", marker=marker,
+                ms=5.5, mfc=face, mec=S.FIRM_A, mew=1.3, zorder=3)
+        if y:
+            ax.text(len(both) - 1 + 0.15, y[-1], name, color=S.FIRM_A, fontsize=8.5, va="center", ha="left")
+    ax.set_ylabel("Change in average price\nfrom own no-ceiling level")
+    ax.set_xlim(-0.5, len(both) - 1 + 1.6)
+    _axis(ax, bench.grid, both)
+    S.frame(fig, title, subtitle, source, top=0.80)
+    return fig
+
+
+def fig_cycle_shares(bench, runs, title, subtitle, source):
+    """S3: share of runs ending at one steady price, a two-step cycle, or a longer cycle."""
+    settings = _order(runs, 1)
+    fig, ax = plt.subplots(figsize=(S.WIDTH_FULL, 3.6))
+    lengths = [np.array([r.cycle_length for r in runs[(c, 1)]]) for c in settings]
+    parts = [("one steady price", [np.mean(x == 1) for x in lengths], S.FIRM_A, ""),
+             ("two-step cycle", [np.mean(x == 2) for x in lengths], S.CONTEXT, ""),
+             ("longer cycle", [np.mean(x > 2) for x in lengths], "white", "////")]
+    bottom = np.zeros(len(settings))
+    for name, share, color, hatch in parts:
+        ax.bar(range(len(settings)), share, bottom=bottom, width=0.7, color=color, edgecolor=S.MUTED,
+               linewidth=0.6, hatch=hatch, label=name)
+        bottom += np.array(share)
+    ax.set_ylim(0, 1)
+    ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
+    ax.set_yticklabels(["0%", "25%", "50%", "75%", "100%"])
+    ax.set_ylabel("Share of runs")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.13), ncol=3, frameon=False, fontsize=8.5)
+    _axis(ax, bench.grid, settings)
+    S.frame(fig, title, subtitle, source, top=0.76)
+    return fig
+
+
+def fig_punish_payoff(bench, runs, title, subtitle, source):
+    """S4: how often a forced price cut paid off for the firm that cut, at each ceiling."""
+    settings = [c for c in _order(runs, 1)
+                if any(not math.isnan(r.punish_paid_off) for r in runs[(c, 1)])]
+    fig, ax = plt.subplots(figsize=(S.WIDTH_FULL, 3.6))
+    for i, c in enumerate(settings):
+        m, lo, hi = metrics.mean_ci95([r.punish_paid_off for r in runs[(c, 1)]])
+        lo, hi = (m, m) if math.isnan(lo) else (max(lo, 0.0), min(hi, 1.0))
+        ax.errorbar(i, m, yerr=[[m - lo], [hi - m]], fmt="o", ms=5.5, mfc=S.FIRM_A, mec=S.FIRM_A,
+                    ecolor=S.FIRM_A, elinewidth=1.1, capsize=0, zorder=3)
+    ax.set_ylim(0, 1)
+    ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
+    ax.set_yticklabels(["0%", "25%", "50%", "75%", "100%"])
+    ax.set_ylabel("Share of price cuts that paid off")
+    ax.set_xlim(-0.6, max(len(settings) - 0.4, 0.6))
+    _axis(ax, bench.grid, settings)
+    S.frame(fig, title, subtitle, source, top=0.80)
+    return fig

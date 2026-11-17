@@ -19,7 +19,10 @@ either exists complete or not at all. Starting the same command again skips ever
 file exists (on Colab the files go to Google Drive, so they survive a disconnect). A small manifest records the plan (runs, batch size, settings, seed, model settings);
 if it does not match, the runner stops instead of mixing incompatible results.
 
-Seeds: run i always uses ``base_seed + i``, at every setting.
+Seeds (decision 17 Nov 2026): every setting has its own block of seeds, so no two settings ever
+share a seed and their runs are independent. Run i of a setting uses
+``base_seed + seed_block * setting_number + i`` (see ``seed_for``). The baseline is setting 0,
+so its seeds are simply ``base_seed + i``.
 
 Files written under ``<out>/<experiment>/``
 -------------------------------------------
@@ -103,6 +106,27 @@ def tag(c: int | None, k: int, exp: dict | None = None) -> str:
     return base + ("_eqp" if exp and exp.get("beta") == "equal_practice" else "")
 
 
+def setting_number(c: int | None, k: int, exp: dict | None = None) -> int:
+    """A fixed number for each setting, used to give it its own block of seeds.
+
+    0 = no ceiling, 1-15 = ceiling at grid point 0-14; +16 for memoryless agents;
+    +32 for the training-effect check. It depends only on the setting, never on which
+    experiment file lists it or in what order.
+    """
+    n = 0 if c is None else c + 1
+    n += 16 if k == 0 else 0
+    n += 32 if exp and exp.get("beta") == "equal_practice" else 0
+    return n
+
+
+def seed_for(cfg: dict, c: int | None, k: int, exp: dict | None, i: int) -> int:
+    """Seed of run i at this setting: each setting has its own block, so none are shared."""
+    e = cfg["experiment"]
+    if not 0 <= i < e["seed_block"]:
+        raise ValueError(f"run number {i} does not fit in a seed block of {e['seed_block']}")
+    return e["base_seed"] + e["seed_block"] * setting_number(c, k, exp) + i
+
+
 def batches(n_runs: int, batch_size: int) -> list[tuple[int, int, int]]:
     return [(b, s, min(s + batch_size, n_runs)) for b, s in enumerate(range(0, n_runs, batch_size))]
 
@@ -115,6 +139,8 @@ def _plan(exp: dict, cfg: dict, n_runs: int, batch_size: int) -> dict:
     return {
         "experiment": exp["name"], "n_runs": n_runs, "batch_size": batch_size,
         "base_seed": cfg["experiment"]["base_seed"],
+        "seed_block": cfg["experiment"]["seed_block"],
+        "first_seeds": [seed_for(cfg, c, k, exp, 0) for c, k in settings(exp, cfg)],
         "settings": [tag(c, k, exp) for c, k in settings(exp, cfg)],
         "beta": [beta_for(exp, cfg, c, k) for c, k in settings(exp, cfg)],
         "model_settings_hash": digest,
@@ -182,13 +208,12 @@ def _atomic_write_npz(path: Path, **arrays) -> None:
 
 def run_batch(job: tuple) -> tuple[str, int, int, float]:
     """Run one batch and write its two files. Returns (setting tag, batch, runs, seconds)."""
-    experiment, c, k, beta, name_tag, b, start, stop, out_dir = job
+    experiment, c, k, beta, name_tag, first_seed, b, start, stop, out_dir = job
     setup = _SETUP
-    base = setup.cfg["experiment"]["base_seed"]
     t0 = time.perf_counter()
     rows, greedy, seeds, rounds = [], [], [], []
     for i in range(start, stop):
-        r = simulate.run_one(setup, base + i, c, k, beta=beta)
+        r = simulate.run_one(setup, first_seed + i, c, k, beta=beta)
         rows.append(summarise(r, setup, experiment, i, beta))
         greedy.append(r.greedy)
         seeds.append(r.seed)
@@ -225,12 +250,12 @@ def run_experiment(exp: dict, out_root: Path = DEFAULT_OUT, n_runs: int | None =
 
     jobs, skipped = [], 0
     for c, k in settings(exp, cfg):
-        t, beta = tag(c, k, exp), beta_for(exp, cfg, c, k)
+        t, beta, first_seed = tag(c, k, exp), beta_for(exp, cfg, c, k), seed_for(cfg, c, k, exp, 0)
         for b, s, e in batches(n_runs, batch_size):
             if (out / "batches" / f"{t}_b{b:04d}.csv").exists():
                 skipped += 1
             else:
-                jobs.append((exp["name"], c, k, beta, t, b, s, e, str(out)))
+                jobs.append((exp["name"], c, k, beta, t, first_seed, b, s, e, str(out)))
     total = len(jobs) + skipped
     if not quiet:
         print(f"{exp['name']}: {total} batches planned, {skipped} already done, "

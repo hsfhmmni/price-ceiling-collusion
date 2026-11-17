@@ -29,7 +29,7 @@ The original H1 ("more runs settle at the ceiling") is mechanical: under a ceili
 
 - **Main test (H1):** for each ceiling X (grid points 1–13), a one-sided two-proportion z-test of "share of runs below X under the ceiling" against "share of no-ceiling runs below X". The 13 p-values are adjusted with the **Holm correction**, which keeps the chance of *any* false finding at 5%.
 - **Power:** with 2,000 runs per setting (chosen 13 Nov, before any results), a difference of about 5.5 percentage points is detectable (80% power, 13 tests, shares near 50%); about 4.7 with 3 tests. With 1,000 runs it would be about 8. The number is fixed: no runs are added after results are seen. (`metrics.detectable_difference`)
-- **Independent samples (S7):** runs at different ceilings share seeds for reproducibility only. Once prices are removed, the first random draws differ, so same-seed runs are **not** treated as matched pairs.
+- **Independent samples (S7):** every setting has its own block of random seeds (changed 17 Nov, before any experiment was run), so no two settings share a seed and the two groups in each test are independent, as the test assumes. Seed = base seed + 100,000 × setting number + run number (`experiments.run.seed_for`); the baseline keeps base seed + run number.
 - Averages are reported with normal-approximation 95% confidence intervals (`metrics.mean_ci95`).
 
 ## 4. How much each ceiling binds (S2)
@@ -68,7 +68,7 @@ A ceiling shrinks each agent's table of situations × prices:
 
 The exploration schedule is the same at every ceiling, so each entry is practised more often under a low ceiling. More practice alone changes how much agents collude, so part of any ceiling effect at low ceilings may be a training effect. The article reports the table sizes and the rounds to converge per ceiling, and states this limitation.
 
-**Training-effect check (experiment `training_check`, added 13 Nov).** At ceilings 7, 11 and 13, exploration fades *faster* so that every entry gets the same practice as with no ceiling: β_c = β × (entries with no ceiling) / (entries at the ceiling), for example β × 3,375 / 512 ≈ 6.6 β at ceiling 7. (A smaller table already gets more practice per entry, so equalising means less exploration, not more.) 6,000 extra runs (2,000 per ceiling), same seeds as the ceiling sweep. Each setting is compared with the same ceiling in the sweep: average price, profit, share below the ceiling and share at it. If they barely change, the training effect is small; if they move a lot, the article says the low-ceiling results partly reflect training. Ceiling 7 binds clearly; 11 and 13 are in the focal-point test zone.
+**Training-effect check (experiment `training_check`, added 13 Nov).** At ceilings 7, 11 and 13, exploration fades *faster* so that every entry gets the same practice as with no ceiling: β_c = β × (entries with no ceiling) / (entries at the ceiling), for example β × 3,375 / 512 ≈ 6.6 β at ceiling 7. (A smaller table already gets more practice per entry, so equalising means less exploration, not more.) 6,000 extra runs (2,000 per ceiling), with their own seeds. Each setting is compared with the same ceiling in the sweep: average price, profit, share below the ceiling and share at it. If they barely change, the training effect is small; if they move a lot, the article says the low-ceiling results partly reflect training. Ceiling 7 binds clearly; 11 and 13 are in the focal-point test zone.
 
 ## 7. Punishment test (S6)
 

@@ -29,7 +29,10 @@ convergence:
 experiment:
   n_runs: 2000             # runs per setting (twice Calvano et al.; chosen 13 Nov before any results)
   batch_size: 50           # runs saved together, so a stopped cloud session can resume
-  base_seed: 20261111      # run i uses seed base_seed + i
+  base_seed: 20261111      # first seed; see seed_block
+  seed_block: 100000       # every setting gets its own block of seeds, so no two settings share one:
+                           # seed = base_seed + seed_block * setting number + run number
+                           # (setting number 0 = no ceiling with memory, so the baseline uses base_seed + i)
 
 ceiling:
   # Ceilings are grid points (by index 0..14). Prices above the ceiling are REMOVED

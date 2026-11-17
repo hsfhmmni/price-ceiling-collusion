@@ -81,7 +81,7 @@ On Colab, use [experiments/colab/run_experiments.ipynb](experiments/colab/run_ex
 
 ## Reproducibility
 
-Every run uses a recorded random seed (`base_seed + run number`), set inside the compiled code, so anyone can repeat it and get identical results; a test checks this. All settings are in `config/baseline.yaml`, and every design choice is explained in [docs/decisions.md](docs/decisions.md).
+Every run uses a recorded random seed, set inside the compiled code, and every setting has its own block of seeds so no two settings share one, so anyone can repeat it and get identical results; a test checks this. All settings are in `config/baseline.yaml`, and every design choice is explained in [docs/decisions.md](docs/decisions.md).
 
 ## Licence
 

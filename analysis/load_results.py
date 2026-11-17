@@ -65,6 +65,8 @@ def load_experiment(results_dir: str | Path, name: str, grid: np.ndarray) -> dic
             delta=float(row.delta),
             delta_c=math.nan if pd.isna(dc) else float(dc),
             greedy=g,
+            punish_tests=int(row.punish_tests), punish_skipped=int(row.punish_skipped),
+            punish_paid_off=math.nan if pd.isna(row.punish_paid_off) else float(row.punish_paid_off),
         ))
     return runs
 
@@ -78,6 +80,18 @@ def load(results_dir: str | Path, grid: np.ndarray, experiments=EXPERIMENTS) -> 
             runs.update(load_experiment(results_dir, name, grid))
             found.append(name)
     return runs, found
+
+
+def converged_shares(results_dir: str | Path, experiments=EXPERIMENTS) -> dict:
+    """(ceiling, memory) -> share of that setting's runs that converged."""
+    out: dict = {}
+    for name in experiments:
+        f = Path(results_dir) / name / "runs.csv"
+        if f.exists():
+            df = pd.read_csv(f)
+            for (c, k), d in df.groupby(["ceiling", "memory"]):
+                out[(parse_ceiling(c), int(k))] = round(float(d["converged"].mean()), 4)
+    return out
 
 
 def has_greedy(runs: dict, keys) -> bool:

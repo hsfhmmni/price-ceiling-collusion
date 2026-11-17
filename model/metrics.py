@@ -18,7 +18,7 @@ Main test (H1, focal point)
 Under a ceiling at price X, does a SMALLER share of runs settle below X than with no
 ceiling? Each ceiling is compared with the no-ceiling runs by a one-sided two-proportion
 z-test, and the 13 p-values are adjusted with the Holm correction. Runs at different
-ceilings are treated as independent samples (shared seeds give reproducibility, not pairs).
+ceilings are independent samples: every setting has its own block of random seeds.
 """
 from __future__ import annotations
 

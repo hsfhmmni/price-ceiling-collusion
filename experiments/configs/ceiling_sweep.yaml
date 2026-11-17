@@ -1,5 +1,5 @@
 # Experiment 2: ceiling sweep (main result). Ceilings at grid points 1-13 from config/baseline.yaml.
-# The no-ceiling comparison comes from Experiment 1 (same seeds, so it is not run twice).
+# The no-ceiling comparison comes from Experiment 1 (so it is not run twice).
 name: ceiling_sweep
 memory: [1]
 ceilings: levels
