@@ -20,6 +20,7 @@ asks for the finding as the title, which is written once the results have been r
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -61,6 +62,11 @@ def focal_table(bench, runs, ceilings) -> pd.DataFrame:
     return table
 
 
+def _join(words: list[str]) -> str:
+    """'a', 'a and b', 'a, b and c'."""
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
+
+
 def main(argv: list[str] | None = None) -> list[str]:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--results", default=str(ROOT / "results"), help="folder holding the experiment folders")
@@ -81,7 +87,8 @@ def main(argv: list[str] | None = None) -> list[str]:
     base_seed = cfg["experiment"]["base_seed"]
     src = (f"{len(runs[(None, 1)]):,} converged runs without a ceiling"
            + (f", {len(runs[(shown[0], 1)]):,} per ceiling" if shown else "")
-           + f"; each setting has its own seeds, starting at {base_seed}; experiments: {', '.join(found)}.")
+           + f". Each setting has its own seeds, starting at {base_seed}. Data from the "
+           + _join([n.replace("_", " ") for n in found]) + " experiments.")
     S.use()
     made = []
 
@@ -90,24 +97,25 @@ def main(argv: list[str] | None = None) -> list[str]:
         made.append(name)
 
     save(F.fig_price_line(cfg, b, runs[(None, 1)], "Where each ceiling sits, and how often it binds",
-                          "Each lollipop: share of no-ceiling runs whose settled prices go above that ceiling",
+                          "Each lollipop shows the share of no-ceiling runs whose settled prices lie above that ceiling",
                           src), "fig2_price_line")
 
     path_none = simulate.run_one(setup, base_seed, None, record_every=RECORD_EVERY)
     path_ceil = simulate.run_one(setup, base_seed, FIG3_CEILING, record_every=RECORD_EVERY)
-    save(F.fig_one_run(b, path_none, path_ceil, FIG3_CEILING, cfg["agents"]["beta"], RECORD_EVERY,
-                       "One run from the first round until prices settle",
-                       f"The same seed without a ceiling and with a ceiling; prices averaged over "
-                       f"{RECORD_EVERY * 20:,}-round windows", f"Seed {base_seed}, rerun with the price path recorded."),
-         "fig3_one_run")
+    for key, fig in F.fig_one_run(b, path_none, path_ceil, FIG3_CEILING, cfg["agents"]["beta"], RECORD_EVERY,
+                                  "One run from the first round until prices settle",
+                                  f"Prices are averaged over "
+                                  f"{RECORD_EVERY * 20:,}-round windows",
+                                  f"Seed {base_seed}, rerun with the price path recorded."):
+        save(fig, F.chart_name(3, key, "one_run", None if key == "a" else FIG3_CEILING))
 
     if shown:
-        save(F.fig_main_result(cfg, b, runs, shown + [None], "Average price and profit at each ceiling",
-                               "Average price and profit per firm at each ceiling, with 95% intervals", src),
-             "fig4_main_result")
+        for key, fig in F.fig_main_result(cfg, b, runs, shown + [None], "",
+                                          "Averages over all runs at each ceiling, with 95% intervals", src):
+            save(fig, f"fig4{key}_{'price' if key == 'a' else 'profit'}")
         fig5, _, _ = F.fig_focal_test(b, runs, shown, "The focal-point test at each ceiling",
-                                      "Arrows run from no ceiling to with ceiling. Pointing left = pulled up "
-                                      "(a focal point)", src)
+                                      "Each arrow runs from without the ceiling to with it. An arrow pointing left means "
+                                      "prices were pulled up to the ceiling (a focal point)", src)
         save(fig5, "fig5_focal_test")
         tables = results / "tables"
         tables.mkdir(parents=True, exist_ok=True)
@@ -116,17 +124,18 @@ def main(argv: list[str] | None = None) -> list[str]:
 
     if len(close) > 1:
         save(F.fig_where_settle(b, runs, close, "Where prices settle, with and without a ceiling",
-                                "Each dot is 2.5% of runs (40 dots per row) at the price where they settled; "
-                                "red = at the ceiling", src), "fig6_where_settle")
+                                "Each dot stands for 2.5% of runs (40 dots per row), placed at the price where they settled. "
+                                "Red dots settled at the ceiling", src), "fig6_where_settle")
         keys = [(c, 1) for c in close]
         steady = all(any(r.cycle_length == 1 for r in runs[k]) for k in keys)
         if L.has_greedy(runs, keys) and steady:
-            save(F.fig_punishment(b, runs, setup.profits, close, cfg["agents"]["delta"],
-                                  "What happens after a forced price cut",
-                                  "Change in each price after Firm A is forced to cut once; grey = no-ceiling "
-                                  "response", src), "fig7_punishment")
+            charts = F.fig_punishment(b, runs, setup.profits, close, cfg["agents"]["delta"],
+                                      "What happens after a forced price cut",
+                                      "Change in each firm's price after Firm A is forced to cut once", src)
+            for (key, fig), c in zip(charts, close):
+                save(fig, F.chart_name(7, key, "punishment", c))
         else:
-            print("Figure 7 skipped: it needs the raw files (raw/*.npz). Point --results at the Google Drive folder.")
+            print("Figure 7 skipped. It needs the raw files (raw/*.npz); point --results at the Google Drive folder.")
 
     # ---- tables A and C, supporting figures S1-S4 (analysis plan, section 10)
     tables = results / "tables"
@@ -136,7 +145,7 @@ def main(argv: list[str] | None = None) -> list[str]:
     made += ["tables/main_results.csv", "tables/checkpoint.csv"]
     if levels:
         save(P.fig_rounds(b, runs, "How long learning takes at each ceiling",
-                          "Rounds until prices settle; box = middle half of runs, line = median", src),
+                          "Rounds until prices settle. Each box holds the middle half of runs, and its line marks the median", src),
              "figS1_rounds")
         save(P.fig_cycle_shares(b, runs, "How runs end at each ceiling",
                                 "Share of runs ending at one steady price, a two-step cycle or a longer cycle",
@@ -146,11 +155,22 @@ def main(argv: list[str] | None = None) -> list[str]:
                                  src), "figS4_punish_payoff")
     if (None, 0) in runs and any((c, 0) in runs for c in levels):
         save(P.fig_memory_change(b, runs, "How far each ceiling moves the average price",
-                                 "Change from each agent type's own no-ceiling average: with memory and memoryless",
+                                 "Change from each agent type's own no-ceiling average, for programs with memory and without",
                                  src), "figS2_memory_change")
 
     print(f"Read {', '.join(found)} from {results}")
     print(f"Wrote to {out}: {', '.join(made)}")
+    try:    # figure text has symbols (minus signs, Greek) that a Windows console may not support
+        sys.stdout.reconfigure(errors="replace")
+    except (AttributeError, ValueError):
+        pass
+    bad = {k: v for k, v in S.PROBLEMS.items() if v and k in made}
+    for name, issues in bad.items():
+        print(f"Layout check, {name}")
+        for msg in issues:
+            print(f"  - {msg}")
+    if not bad:
+        print("Layout check passed for every figure (no colons, overlaps or text on lines).")
     return made
 
 

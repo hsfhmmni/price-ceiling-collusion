@@ -61,30 +61,32 @@ def main() -> None:
     runs, paths = data["runs"], data["paths"]
     cfg, b = setup.cfg, setup.bench
     seeds = f"seeds {cfg['experiment']['base_seed']}+i"
-    src = (f"For style only, not results. Small local pilot: {N_BASE} runs without a ceiling, "
-           f"{N_CEIL} per ceiling, {N_K0} memoryless; {seeds}.")
+    src = (f"For style only, not results. A small local pilot of {N_BASE} runs without a ceiling, "
+           f"{N_CEIL} per ceiling, {N_K0} memoryless, {seeds}.")
     S.use()
 
     S.save(F.fig_price_line(
         cfg, b, runs[(None, 1)],
         "Most ceilings bind almost every run; only the top three do not",
-        "Each lollipop: share of no-ceiling runs whose settled prices go above that ceiling",
+        "Each lollipop shows the share of no-ceiling runs whose settled prices lie above that ceiling",
         src, sample=True), "fig2_price_line", OUT)
 
-    S.save(F.fig_one_run(
-        b, paths["none"], paths["ceil"], FIG3_CEILING, cfg["agents"]["beta"], RECORD_EVERY,
-        "Prices start random, then settle well above the competitive price",
-        f"One run (same seed) without a ceiling and with a ceiling; prices averaged over "
-        f"{RECORD_EVERY * 20:,}-round windows", src, sample=True), "fig3_one_run", OUT)
+    for key, fig in F.fig_one_run(
+            b, paths["none"], paths["ceil"], FIG3_CEILING, cfg["agents"]["beta"], RECORD_EVERY,
+            "Prices start random, then settle well above the competitive price",
+            f"Prices are averaged over {RECORD_EVERY * 20:,}-round windows",
+            src, sample=True):
+        S.save(fig, F.chart_name(3, key, "one_run", None if key == "a" else FIG3_CEILING), OUT)
 
-    S.save(F.fig_main_result(
-        cfg, b, runs, CEILINGS + [None], "In this sample, every ceiling lowered the average price, even the highest",
-        "Average price and profit per firm at each ceiling, with 95% intervals", src,
-        sample=True), "fig4_main_result", OUT)
+    for key, fig in F.fig_main_result(
+            cfg, b, runs, CEILINGS + [None], "",
+            "Averages over all runs at each ceiling, with 95% intervals", src, sample=True):
+        S.save(fig, f"fig4{key}_{'price' if key == 'a' else 'profit'}", OUT)
 
     fig5, rows, adj = F.fig_focal_test(
         b, runs, CEILINGS, "In this sample, ceilings pushed more runs below them, not fewer",
-        "Arrows run from no ceiling to with ceiling. Pointing left = pulled up (a focal point)",
+        "Each arrow runs from without the ceiling to with it. An arrow pointing left means prices "
+        "were pulled up to the ceiling (a focal point)",
         src, sample=True)
     S.save(fig5, "fig5_focal_test", OUT)
     for (c, s0, s1, _), p in zip(rows, adj):
@@ -92,14 +94,17 @@ def main() -> None:
 
     S.save(F.fig_where_settle(
         b, runs, [None, 9, 11, 13], "Under a ceiling, runs spread out below it instead of bunching at it",
-        "Each dot is 2.5% of runs (40 dots per row) at the price where they settled; red = at the ceiling",
+        "Each dot stands for 2.5% of runs (40 dots per row), placed at the price where they settled. "
+        "Red dots settled at the ceiling",
         src, sample=True), "fig6_where_settle", OUT)
 
-    S.save(F.fig_punishment(
-        b, runs, setup.profits, [None, 9, 11, 13], cfg["agents"]["delta"],
+    close = [None, 9, 11, 13]
+    charts = F.fig_punishment(
+        b, runs, setup.profits, close, cfg["agents"]["delta"],
         "A forced price cut is punished, then prices climb back",
-        "Change in each price after Firm A is forced to cut once; grey = no-ceiling response",
-        src, sample=True), "fig7_punishment", OUT)
+        "Change in each firm's price after Firm A is forced to cut once", src, sample=True)
+    for (key, fig), c in zip(charts, close):
+        S.save(fig, F.chart_name(7, key, "punishment", c), OUT)
     print(f"Saved to {OUT}")
 
 

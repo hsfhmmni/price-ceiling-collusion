@@ -24,6 +24,9 @@ PUBLISHED = {
 }
 
 
+SMALL_PT = 8      # smallest text size, in points (docs/figure-style.md)
+
+
 def _label(grid, c, sep="\n") -> str:
     return "none" if c is None else f"{grid[c]:.2f}{sep}({c})"
 
@@ -108,7 +111,7 @@ def _axis(ax, grid, settings, xlabel="Price ceiling (grid point in brackets)"):
 def fig_rounds(bench, runs, title, subtitle, source):
     """S1: rounds needed to converge at each ceiling (evidence on the training effect)."""
     settings = _order(runs, 1)
-    fig, ax = plt.subplots(figsize=(S.WIDTH_FULL, 3.6))
+    fig, ax = plt.subplots(figsize=(S.WIDTH_FULL, 4.3))
     data = [np.array([r.rounds for r in runs[(c, 1)]]) / 1e6 for c in settings]
     ax.boxplot(data, positions=range(len(settings)), widths=0.55, showfliers=False, patch_artist=True,
                boxprops=dict(facecolor=S.SHADE, edgecolor=S.FIRM_A, linewidth=1.1),
@@ -117,15 +120,19 @@ def fig_rounds(bench, runs, title, subtitle, source):
     ax.set_ylabel("Rounds to converge (millions)")
     ax.set_ylim(bottom=0)
     _axis(ax, bench.grid, settings)
-    S.frame(fig, title, subtitle, source, top=0.80)
+    S.frame(fig, title, subtitle, source, top=0.82)
     return fig
 
 
 def fig_memory_change(bench, runs, title, subtitle, source):
     """S2: change in average price from each agent type's own no-ceiling level."""
     both = [c for c in _order(runs, 1) if c is not None and (c, 0) in runs]
-    fig, ax = plt.subplots(figsize=(S.WIDTH_FULL, 3.6))
-    ax.axhline(0, color=S.MUTED, lw=0.9, zorder=1)
+    fig, ax = plt.subplots(figsize=(S.WIDTH_FULL, 4.3))
+    # the zero guide line stops short of the end labels, so no label sits on it
+    ax.hlines(0, -0.5, len(both) - 1 + 0.15, color=S.MUTED, lw=0.9, zorder=1)
+    ax.text(-0.4, 0.004, "no change from the no-ceiling level", color=S.MUTED, fontsize=SMALL_PT,
+            ha="left", va="bottom")
+    ends = []
     for k, marker, face, name in [(1, "o", S.FIRM_A, "with memory"), (0, "s", "white", "memoryless")]:
         if (None, k) not in runs:
             continue
@@ -134,18 +141,25 @@ def fig_memory_change(bench, runs, title, subtitle, source):
         ax.plot(range(len(both)), y, color=S.FIRM_A, lw=1.1, ls="-" if k == 1 else "--", marker=marker,
                 ms=5.5, mfc=face, mec=S.FIRM_A, mew=1.3, zorder=3)
         if y:
-            ax.text(len(both) - 1 + 0.15, y[-1], name, color=S.FIRM_A, fontsize=8.5, va="center", ha="left")
+            ends.append((y[-1], name))
+    # The two lines can end almost together: put the higher label above its end and the lower
+    # one below, clear of the markers, so the labels never overlap.
+    span = np.ptp(ax.get_ylim())
+    for i, (y_end, name) in enumerate(sorted(ends, reverse=True)):
+        shift = (0.035 if i == 0 else -0.035) * span if len(ends) > 1 else 0.0
+        ax.text(len(both) - 1 + 0.3, y_end + shift, name, color=S.FIRM_A, fontsize=8.5,
+                va="center", ha="left", zorder=4)
     ax.set_ylabel("Change in average price\nfrom own no-ceiling level")
     ax.set_xlim(-0.5, len(both) - 1 + 1.6)
     _axis(ax, bench.grid, both)
-    S.frame(fig, title, subtitle, source, top=0.80)
+    S.frame(fig, title, subtitle, source, top=0.82)
     return fig
 
 
 def fig_cycle_shares(bench, runs, title, subtitle, source):
     """S3: share of runs ending at one steady price, a two-step cycle, or a longer cycle."""
     settings = _order(runs, 1)
-    fig, ax = plt.subplots(figsize=(S.WIDTH_FULL, 3.6))
+    fig, ax = plt.subplots(figsize=(S.WIDTH_FULL, 4.3))
     lengths = [np.array([r.cycle_length for r in runs[(c, 1)]]) for c in settings]
     parts = [("one steady price", [np.mean(x == 1) for x in lengths], S.FIRM_A, ""),
              ("two-step cycle", [np.mean(x == 2) for x in lengths], S.CONTEXT, ""),
@@ -161,7 +175,7 @@ def fig_cycle_shares(bench, runs, title, subtitle, source):
     ax.set_ylabel("Share of runs")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.13), ncol=3, frameon=False, fontsize=8.5)
     _axis(ax, bench.grid, settings)
-    S.frame(fig, title, subtitle, source, top=0.76)
+    S.frame(fig, title, subtitle, source, top=0.79)
     return fig
 
 
@@ -169,17 +183,28 @@ def fig_punish_payoff(bench, runs, title, subtitle, source):
     """S4: how often a forced price cut paid off for the firm that cut, at each ceiling."""
     settings = [c for c in _order(runs, 1)
                 if any(not math.isnan(r.punish_paid_off) for r in runs[(c, 1)])]
-    fig, ax = plt.subplots(figsize=(S.WIDTH_FULL, 3.6))
+    fig, ax = plt.subplots(figsize=(S.WIDTH_FULL, 4.3))
+    top = 0.0
     for i, c in enumerate(settings):
         m, lo, hi = metrics.mean_ci95([r.punish_paid_off for r in runs[(c, 1)]])
         lo, hi = (m, m) if math.isnan(lo) else (max(lo, 0.0), min(hi, 1.0))
+        top = max(top, hi if not math.isnan(hi) else 0.0)
         ax.errorbar(i, m, yerr=[[m - lo], [hi - m]], fmt="o", ms=5.5, mfc=S.FIRM_A, mec=S.FIRM_A,
                     ecolor=S.FIRM_A, elinewidth=1.1, capsize=0, zorder=3)
-    ax.set_ylim(0, 1)
-    ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
-    ax.set_yticklabels(["0%", "25%", "50%", "75%", "100%"])
+    # the scale fits the data (rounded up to the next 10%), so small differences stay visible
+    upper = min(1.0, max(0.2, math.ceil((top + 0.03) * 10) / 10))
+    ticks = np.arange(0, upper + 1e-9, 0.1 if upper <= 0.5 else 0.25)
+    ax.set_ylim(0, upper)
+    ax.set_yticks(ticks)
+    ax.set_yticklabels([f"{t:.0%}" for t in ticks])
     ax.set_ylabel("Share of price cuts that paid off")
     ax.set_xlim(-0.6, max(len(settings) - 0.4, 0.6))
+    # guide line at the no-ceiling level, so each ceiling can be compared with it at a glance
+    if None in settings:
+        base = metrics.mean_ci95([r.punish_paid_off for r in runs[(None, 1)]])[0]
+        if not math.isnan(base):
+            # labelled in the right margin, like every other reference line, so it never meets a point
+            S.ref_line(ax, base, f"no-ceiling\nlevel ({base:.0%})", S.MUTED)
     _axis(ax, bench.grid, settings)
-    S.frame(fig, title, subtitle, source, top=0.80)
+    S.frame(fig, title, subtitle, source, top=0.82)
     return fig

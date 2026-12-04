@@ -8,13 +8,15 @@ type second, from colour-blind-safe candidates, and checked with
 `python -m analysis.palette_check`. Every pair that must be told apart also differs by line
 style or marker, so colour is never the only cue. The website uses the same hues.
 
-Fonts: Cambria for text and Cambria-style maths (via matplotlib's mathtext, e.g. $p_N$,
-$\\Delta_c$) when Cambria is installed (Windows, Office). Elsewhere (Colab, Linux)
-it falls back to STIX, a free Times-like maths font bundled with matplotlib, so figures still
-draw correctly. Cambria is a Microsoft font and is not shipped with this repository.
+Fonts: Ubuntu, the article's font, for text and for the letters in maths (via matplotlib's
+mathtext, e.g. $p_N$, $\\Delta_c$); symbols Ubuntu lacks come from STIX Sans, which ships with
+matplotlib. The Ubuntu font files live in `analysis/fonts/` (Ubuntu Font Licence, `UFL.txt`)
+and are loaded from there, so every machine (Windows, Colab, Linux) draws the same figures
+without installing anything.
 """
 from __future__ import annotations
 
+import textwrap
 from pathlib import Path
 
 import matplotlib as mpl
@@ -49,6 +51,10 @@ WIDTH_FULL = 7.0        # inches, full page width
 WIDTH_HALF = 3.5
 
 
+FONT_DIR = Path(__file__).resolve().parent / "fonts"
+FONT = "Ubuntu"
+
+
 def _has_font(name: str) -> bool:
     try:
         font_manager.findfont(name, fallback_to_default=False)
@@ -57,23 +63,32 @@ def _has_font(name: str) -> bool:
         return False
 
 
-HAS_CAMBRIA = _has_font("Cambria")
+def _load_fonts() -> bool:
+    """Register the bundled Ubuntu files with matplotlib; True if Ubuntu is then available."""
+    for path in sorted(FONT_DIR.glob("*.ttf")):
+        font_manager.fontManager.addfont(str(path))
+    return _has_font(FONT)
+
+
+HAS_UBUNTU = _load_fonts()
 
 
 def use() -> None:
     fonts = {
-        # Cambria text + Cambria maths letters; symbols Cambria lacks come from STIX
-        "font.family": "serif",
-        "font.serif": ["Cambria", "STIXGeneral", "DejaVu Serif"],
+        # Ubuntu text + Ubuntu maths letters; symbols Ubuntu lacks come from STIX Sans.
+        # Listing DejaVu Sans as a second family lets matplotlib take single glyphs Ubuntu
+        # lacks (such as the ● and □ marker keys) from it.
+        "font.family": [FONT, "DejaVu Sans"],
+        "font.sans-serif": [FONT, "DejaVu Sans"],
         "mathtext.fontset": "custom",
-        "mathtext.rm": "Cambria",
-        "mathtext.it": "Cambria:italic",
-        "mathtext.bf": "Cambria:bold",
-        "mathtext.fallback": "stix",
-    } if HAS_CAMBRIA else {
-        "font.family": "serif",
-        "font.serif": ["STIXGeneral", "DejaVu Serif"],
-        "mathtext.fontset": "stix",
+        "mathtext.rm": FONT,
+        "mathtext.it": f"{FONT}:italic",
+        "mathtext.bf": f"{FONT}:bold",
+        "mathtext.fallback": "stixsans",
+    } if HAS_UBUNTU else {
+        "font.family": "sans-serif",
+        "font.sans-serif": ["DejaVu Sans"],
+        "mathtext.fontset": "dejavusans",
     }
     mpl.rcParams.update({
         **fonts,
@@ -121,8 +136,19 @@ def frame(fig, title: str, subtitle: str, source: str, sample: bool = False,
     low = min(ax.get_tightbbox(renderer).y0 for ax in fig.axes)
     y = fig.transFigure.inverted().transform((0, low))[1] - 0.02
     text = ("SAMPLE  ·  " if sample else "") + source
-    fig.text(0.01, y, text, ha="left", va="top", fontsize=7.5,
+    # 8 pt is the smallest text allowed; long source lines wrap instead of running past the edge
+    width = int(fig.get_figwidth() * 17)
+    fig.text(0.01, y, textwrap.fill(text, width), ha="left", va="top", fontsize=8, linespacing=1.25,
              color=CEIL if sample else MUTED, fontweight="bold" if sample else "normal")
+
+
+def guide(ax, x: float) -> None:
+    """A faint vertical guide line, drawn behind everything, that leads the eye to an axis label."""
+    ax.axvline(x, color=GRID, lw=0.6, zorder=0, gid="guide")
+
+
+# White (or shaded) backing for a label that sits over a guide line, so the line passes behind it
+BACK = dict(boxstyle="square,pad=0.2", fc="white", ec="none")
 
 
 def ref_line(ax, y: float, label: str, color: str, style=":", x_text: float = 1.005) -> None:
@@ -132,7 +158,13 @@ def ref_line(ax, y: float, label: str, color: str, style=":", x_text: float = 1.
             fontsize=8.5, va="center", ha="left")
 
 
+PROBLEMS: dict[str, list[str]] = {}    # figure name -> layout problems found when it was saved
+
+
 def save(fig, name: str, folder: Path | None = None) -> list[Path]:
+    """Save as PNG and PDF, after checking the layout (analysis/figure_check.py)."""
+    from analysis import figure_check
+    PROBLEMS[name] = figure_check.problems(fig)
     folder = FIG_DIR if folder is None else folder
     folder.mkdir(parents=True, exist_ok=True)
     out = [folder / f"{name}.png", folder / f"{name}.pdf"]
