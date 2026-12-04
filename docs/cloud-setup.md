@@ -4,7 +4,7 @@ Nothing heavy runs on a personal computer. Anything that takes more than about a
 
 | What | Where | How long |
 |---|---|---|
-| Full experiments (62,000 runs) | `experiments/colab/run_experiments.ipynb` | about 1.5 hours on Colab's free 2-core machine |
+| Full experiments (62,000 runs) | `experiments/colab/run_experiments.ipynb` | about 5 hours on Colab's free 2-core machine (measured 4 Dec 2026); about 15 minutes on a 16-thread computer |
 | Quick start | `notebooks/quickstart_colab.ipynb` | about a minute (20 runs at each of 4 settings, plus two figures) |
 
 ## How the pieces fit
@@ -32,7 +32,7 @@ Since the code comes from your own Drive, you **don't need a GitHub key**, even 
    2. unpack the code and print which version it is
    3. a quick check that the model still matches the paper (a few seconds)
    4. a timed pilot that estimates how long the whole thing will take (about a minute)
-   5. the full experiments (about 1.5 hours)
+   5. the full experiments (about 5 hours; if Colab disconnects, see below)
    6. a final check that every batch finished
 
 **If Colab disconnects,** reconnect and choose **Runtime → Run all** again. Every finished batch of 50 runs is already saved in Drive, so it gets skipped.

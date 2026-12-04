@@ -4,7 +4,7 @@
 
 **Author:** Hasif Hammani
 
-> **Where things stand (17 November 2026):** the market model and the learning programs are built, tested and match the published baseline. Everything needed for the full experiments is ready on Google Colab; they haven't been run yet. The timeline is in [docs/timeline.md](docs/timeline.md).
+> **Where things stand (4 December 2026):** the market model and the learning programs are built, tested and match the published baseline. All four experiments have been run (62,000 runs, every one settled), and their results are in `results/`. Next come the figures, the analysis and the article. The timeline is in [docs/timeline.md](docs/timeline.md).
 
 ## The question
 
@@ -25,7 +25,7 @@ There are two ways it could go:
 | Baseline check | **Passed on 13 Nov.** Over 300 runs the average profit gain was 0.858 and the average price 1.799, and every run settled. An independent replication (Schildknecht, 2026) reports 0.863 and 1.802. Details in [results/checkpoint_2026-11-13.md](results/checkpoint_2026-11-13.md) |
 | First pilots | Done, see [results/pilot_2026-11-12.md](results/pilot_2026-11-12.md) |
 | Batch runner and Colab notebook | Done 13 Nov. Runs in parallel, saves as it goes and picks up where it stopped |
-| The four experiments | Ready to run on Colab: baseline, ceiling sweep, programs without memory, training-effect check (punishment tests come with every run) |
+| The four experiments | **Done 4 Dec.** Baseline, ceiling sweep, programs without memory and training-effect check, 62,000 runs (punishment tests come with every run). The baseline ran on Colab and the other three on a laptop, from the same code and seeds; the same seeds give identical results on both. Baseline profit gain 0.848. Details in [results/runs_2026-12-04.md](results/runs_2026-12-04.md) |
 | Figures and tables | Done 17 Nov. `python -m analysis.make_figures` draws every article figure and table from saved results; tested on small test runs |
 | Website | The live simulator works: pick a ceiling, watch two programs learn in your browser, then force a price cut. Its model is tested against the Python one. The Story page has pictures; Replay and Results are waiting for real results. Not online while the repository is private |
 | Article | Proposal written. Guidelines in [docs/article-guidelines.md](docs/article-guidelines.md); references in APA 7th style |
@@ -65,7 +65,7 @@ python -m experiments.pilot --ceiling 9 --runs 200   # a pilot under a ceiling
 python -m experiments.pilot --memory 0               # programs without memory
 ```
 
-**The full experiments** are 62,000 runs, 2,000 for each setting, across four experiments. They run on Google Colab with the batch runner:
+**The full experiments** are 62,000 runs, 2,000 for each setting, across four experiments. They run with the batch runner, either on Google Colab (about 5 hours on its free 2-core machine) or on a computer with many cores (about 15 minutes on 16 threads). The same seeds give the same results on either:
 
 ```bash
 python -m experiments.run baseline            # or ceiling_sweep, memoryless, training_check
