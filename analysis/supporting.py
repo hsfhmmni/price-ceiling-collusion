@@ -84,6 +84,98 @@ def table_main(cfg: dict, bench, runs: dict, converged: dict | None = None) -> p
     return pd.DataFrame(rows)
 
 
+def _diff_ci(a, b) -> tuple[float, float, float]:
+    """Difference of two means (a minus b) with a normal-approximation 95% interval.
+
+    The two groups are independent (each setting has its own seeds), so the standard errors
+    add in quadrature.
+    """
+    ma, lo_a, _ = metrics.mean_ci95(a)
+    mb, lo_b, _ = metrics.mean_ci95(b)
+    se = math.hypot((ma - lo_a) / 1.96, (mb - lo_b) / 1.96)
+    d = ma - mb
+    return d, d - 1.96 * se, d + 1.96 * se
+
+
+def _share_diff_ci(xa, xb) -> tuple[float, float, float]:
+    """Difference of two shares (a minus b) with a normal-approximation 95% interval."""
+    xa, xb = np.asarray(xa, float), np.asarray(xb, float)
+    pa, pb = xa.mean(), xb.mean()
+    se = math.sqrt(pa * (1 - pa) / len(xa) + pb * (1 - pb) / len(xb))
+    d = pa - pb
+    return d, d - 1.96 * se, d + 1.96 * se
+
+
+def table_training(bench, train_runs: dict, sweep_runs: dict) -> pd.DataFrame:
+    """Table D: the training-effect check (docs/analysis-plan.md, section 6).
+
+    For each ceiling in the check, the runs whose exploration fades faster (so every table entry
+    gets the same practice as with no ceiling) are compared with the same ceiling in the sweep,
+    on average price, average profit, share below the ceiling and share at it. Each row gives
+    both values and the difference (check minus sweep) with a 95% interval. If the differences
+    are small, the training effect is small.
+    """
+    g = bench.grid
+    rows = []
+    for c in sorted(k for k, m in train_runs if m == 1 and k is not None):
+        if (c, 1) not in sweep_runs:
+            continue
+        tr, sw = train_runs[(c, 1)], sweep_runs[(c, 1)]
+        measures = [
+            ("market price", _prices(tr), _prices(sw), _diff_ci),
+            ("profit per firm", [r.avg_profit.mean() for r in tr], [r.avg_profit.mean() for r in sw], _diff_ci),
+            ("share below the ceiling", [metrics.is_below(r.cycle_prices, g[c]) for r in tr],
+             [metrics.is_below(r.cycle_prices, g[c]) for r in sw], _share_diff_ci),
+            ("share at the ceiling", [metrics.is_at_ceiling(r.cycle, c) for r in tr],
+             [metrics.is_at_ceiling(r.cycle, c) for r in sw], _share_diff_ci),
+        ]
+        for name, a, b, diff in measures:
+            d, lo, hi = diff(a, b)
+            rows.append({
+                "ceiling": c, "ceiling_price": round(float(g[c]), 4), "measure": name,
+                "beta_check": tr[0].beta, "beta_sweep": sw[0].beta,
+                "runs_check": len(tr), "runs_sweep": len(sw),
+                "check": round(float(np.mean(a)), 4), "sweep": round(float(np.mean(b)), 4),
+                "difference": round(d, 4), "difference_ci_low": round(lo, 4),
+                "difference_ci_high": round(hi, 4),
+            })
+    return pd.DataFrame(rows)
+
+
+def table_h2(cfg: dict, bench, runs: dict) -> pd.DataFrame:
+    """Table E: H2, Δ_c under each ceiling against Δ with no ceiling (memory k = 1).
+
+    H2 says Δ_c is lower than with no ceiling at ceilings close to the competitive price. The
+    analysis plan fixed no formal test for H2, and none is chosen now that the results are known,
+    so this table is descriptive: each ceiling's average Δ_c, the difference from the no-ceiling
+    average (with a 95% interval), and the shares that show how much of it is mechanical (the
+    binding share, and the share of runs that end at the ceiling). Only ceilings whose Δ_c
+    status is "ok" are listed (section 5).
+    """
+    base = runs[(None, 1)]
+    base_delta = [r.delta for r in base]
+    base_cycles = [r.cycle for r in base]
+    rows = []
+    for c in sorted(k for k, m in runs if m == 1 and k is not None):
+        if market.delta_c_status(cfg, c, bench) != "ok":
+            continue
+        rs = runs[(c, 1)]
+        dc = [r.delta_c for r in rs]
+        m, lo, hi = metrics.mean_ci95(dc)
+        d, dlo, dhi = _diff_ci(dc, base_delta)
+        rows.append({
+            "ceiling": c, "ceiling_price": round(float(bench.grid[c]), 4), "runs": len(rs),
+            "delta_c": round(m, 4), "delta_c_ci_low": round(lo, 4), "delta_c_ci_high": round(hi, 4),
+            "delta_no_ceiling": round(float(np.mean(base_delta)), 4),
+            "difference": round(d, 4), "difference_ci_low": round(dlo, 4),
+            "difference_ci_high": round(dhi, 4),
+            "lower_than_no_ceiling": bool(dhi < 0),
+            "binding_share": round(metrics.binding_share(base_cycles, c), 4),
+            "at_ceiling_share": round(float(np.mean([metrics.is_at_ceiling(r.cycle, c) for r in rs])), 4),
+        })
+    return pd.DataFrame(rows)
+
+
 def table_checkpoint(runs: dict) -> pd.DataFrame:
     """Table C: this project's no-ceiling baseline beside the two published studies."""
     rs = runs[(None, 1)]

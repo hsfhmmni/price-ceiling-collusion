@@ -31,6 +31,8 @@ The first version of H1 ("more runs settle at the ceiling") would come true auto
 - **How small a difference it can see:** with 2,000 runs per setting (chosen on 13 Nov, before any results), the test can detect a difference of about 5.5 percentage points (80% power, 13 tests, shares near 50%), or about 4.7 with 3 tests. With 1,000 runs it would be about 8. The number of runs is fixed; none are added after the results are seen. (`metrics.detectable_difference`)
 - **Independent samples (S7):** each setting has its own block of random seeds (changed on 17 Nov, before any experiment ran), so no two settings share a seed and the two groups in every test really are independent, which the test assumes. Seed = base seed + 100,000 × setting number + run number (`experiments.run.seed_for`); the baseline keeps base seed + run number.
 - Averages come with normal-approximation 95% confidence intervals (`metrics.mean_ci95`).
+- **H2 (note added 4 Dec 2026, after the results).** This plan named no formal test for H2. Rather than choose one now that the results are known, H2 is reported descriptively in **Table E**: each ceiling's average Δ_c, its difference from the no-ceiling Δ with a 95% interval, and the binding share and share at the ceiling, which show how much of a difference is mechanical. No p-values are given for H2.
+- **H1 coverage (note added 4 Dec 2026).** As fixed above, the H1 test runs at all 13 ceiling levels with the Holm correction over 13 tests. An earlier version of the figure code tested only ceilings 4–13; it was corrected to match this plan before any result was written up. Section 4 still applies: only ceilings 11–13 give a clean test, and Table B marks them.
 
 ## 4. How much each ceiling bites (S2)
 
@@ -69,6 +71,8 @@ A ceiling shrinks each program's table of situations × prices:
 Exploration fades on the same schedule at every ceiling, so under a low ceiling each entry gets practised more often. Extra practice on its own changes how much the programs collude, so part of any ceiling effect at low ceilings could be a training effect. The article reports the table sizes and the rounds needed to settle at each ceiling, and names this limitation.
 
 **The check (experiment `training_check`, added 13 Nov).** At ceilings 7, 11 and 13, exploration fades *faster*, so that each entry gets the same practice as with no ceiling: β_c = β × (entries with no ceiling) / (entries at the ceiling). At ceiling 7, for example, that is β × 3,375 / 512 ≈ 6.6 β. (A smaller table already gives each entry more practice, so evening it out means less exploration, not more.) That adds 6,000 runs (2,000 per ceiling), with their own seeds. Each setting is compared with the same ceiling in the sweep on average price, profit, share below the ceiling and share at it. If these barely move, the training effect is small. If they move a lot, the article says the low-ceiling results partly reflect training. Ceiling 7 clearly bites; 11 and 13 sit in the focal-point test zone.
+
+The comparison is **Table D** (`results/tables/training_check.csv`): each measure under the check and in the sweep, and the difference with a 95% interval.
 
 ## 7. The punishment test (S6)
 
@@ -121,6 +125,8 @@ Programs without memory can't punish, yet in the pilot they still priced high (�
 | A. Main results | For each ceiling and memory setting: runs, share settled, mean rounds, average market price, Δ and Δ_c (with status), share at the ceiling, share below it, binding share, share cycling, table entries, and for the punishment test the share skipped and the share that paid off | Everything in one place |
 | B. Focal-point test | For each ceiling: the share below with and without the ceiling, z, raw p and Holm-adjusted p | H1 |
 | C. Checkpoint | This project next to Calvano et al. and Schildknecht | Replication |
+| D. Training-effect check (added 4 Dec) | At ceilings 7, 11 and 13: average price, profit, share below and share at the ceiling, with faster-fading exploration and in the sweep, and the difference with a 95% interval | Section 6 |
+| E. H2 (added 4 Dec) | For each ceiling with a reliable Δ_c: average Δ_c, its difference from the no-ceiling Δ with a 95% interval, the binding share and the share at the ceiling. Descriptive, no p-values | H2 |
 
 ### Supporting figures (appendix or website)
 

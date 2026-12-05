@@ -11,7 +11,8 @@ What it needs
   Drive, so point ``--results`` at the Drive folder to draw Figure 7; otherwise it is skipped.
 
 Also written: Table A (tables/main_results.csv), Table B (tables/focal_test.csv), Table C
-(tables/checkpoint.csv) and supporting figures S1-S4.
+(tables/checkpoint.csv), Table D (tables/training_check.csv, when the training_check
+experiment is present), Table E (tables/h2_delta_c.csv) and supporting figures S1-S4.
 
 Figure 1 (the learning loop) is a hand-drawn diagram. Figure 3 reruns two seeds with the price
 path recorded (well under a second). The titles here are neutral descriptions: the style guide
@@ -42,7 +43,13 @@ CLOSE_UP = [None, 9, 11, 13]          # settings shown in Figures 6 and 7 (analy
 
 
 def focal_table(bench, runs, ceilings) -> pd.DataFrame:
-    """Table B: the focal-point test (H1) at each ceiling, with Holm-adjusted p-values."""
+    """Table B: the focal-point test (H1) at each ceiling, with Holm-adjusted p-values.
+
+    The test runs at every ceiling level 1-13 and the Holm correction covers all of them, as
+    the analysis plan (section 3) fixed before the results. ``clean_test`` marks ceilings 11-13,
+    the only ones most runs are not touched by (section 4); elsewhere a change is mostly
+    mechanical.
+    """
     base = runs[(None, 1)]
     rows = []
     for c in ceilings:
@@ -56,7 +63,7 @@ def focal_table(bench, runs, ceilings) -> pd.DataFrame:
                      "below_share_no_ceiling": round(k0 / len(base), 4),
                      "below_share_with_ceiling": round(k1 / len(rs), 4),
                      "binding_share": round(metrics.binding_share([r.cycle for r in base], c), 4),
-                     "z": round(z, 3), "p": p})
+                     "clean_test": c >= 11, "z": round(z, 3), "p": p})
     table = pd.DataFrame(rows)
     table["p_holm"] = metrics.holm(table["p"].to_numpy())
     return table
@@ -81,7 +88,8 @@ def main(argv: list[str] | None = None) -> list[str]:
         raise SystemExit(f"No baseline results in {results}. Run the experiments first (docs/cloud-setup.md).")
 
     levels = [c for c in cfg["ceiling"]["levels"] if (c, 1) in runs]
-    # Figures 4 and 5 show the ceilings where the adjusted profit gain is trustworthy (plan, section 5)
+    # Figure 4 shows the ceilings where the adjusted profit gain is trustworthy (plan, section 5).
+    # The focal-point test (Figure 5, Table B) covers every ceiling level, as the plan fixed.
     shown = [c for c in levels if market.delta_c_status(cfg, c, b) == "ok"]
     close = [c for c in CLOSE_UP if (c, 1) in runs]
     base_seed = cfg["experiment"]["base_seed"]
@@ -113,13 +121,14 @@ def main(argv: list[str] | None = None) -> list[str]:
         for key, fig in F.fig_main_result(cfg, b, runs, shown + [None], "",
                                           "Averages over all runs at each ceiling, with 95% intervals", src):
             save(fig, f"fig4{key}_{'price' if key == 'a' else 'profit'}")
-        fig5, _, _ = F.fig_focal_test(b, runs, shown, "The focal-point test at each ceiling",
+    if levels:
+        fig5, _, _ = F.fig_focal_test(b, runs, levels, "The focal-point test at each ceiling",
                                       "Each arrow runs from without the ceiling to with it. An arrow pointing left means "
                                       "prices were pulled up to the ceiling (a focal point)", src)
         save(fig5, "fig5_focal_test")
         tables = results / "tables"
         tables.mkdir(parents=True, exist_ok=True)
-        focal_table(b, runs, shown).to_csv(tables / "focal_test.csv", index=False)
+        focal_table(b, runs, levels).to_csv(tables / "focal_test.csv", index=False)
         made.append("tables/focal_test.csv")
 
     if len(close) > 1:
@@ -143,6 +152,12 @@ def main(argv: list[str] | None = None) -> list[str]:
     P.table_main(cfg, b, runs, L.converged_shares(results)).to_csv(tables / "main_results.csv", index=False)
     P.table_checkpoint(runs).to_csv(tables / "checkpoint.csv", index=False)
     made += ["tables/main_results.csv", "tables/checkpoint.csv"]
+    P.table_h2(cfg, b, runs).to_csv(tables / "h2_delta_c.csv", index=False)
+    made.append("tables/h2_delta_c.csv")
+    if (results / "training_check" / "runs.csv").exists():
+        train = L.load_experiment(results, "training_check", b.grid)
+        P.table_training(b, train, runs).to_csv(tables / "training_check.csv", index=False)
+        made.append("tables/training_check.csv")
     if levels:
         save(P.fig_rounds(b, runs, "How long learning takes at each ceiling",
                           "Rounds until prices settle. Each box holds the middle half of runs, and its line marks the median", src),
