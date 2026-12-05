@@ -82,6 +82,8 @@ The test lives in `model/impulse.py` and replays each run's saved best choices, 
 - If that best reply is the price firm 1 would have charged anyway, there's no cheat to test, and the case is **skipped and counted**.
 - **Did the cheat pay off?** Firm 1's discounted profit over the 16 rounds with the cheat, minus its profit without it. A positive number means the punishment didn't deter.
 
+**One measure (note added 5 Dec 2026).** "The share that paid off" always means the share of all tests at a setting that paid off, pooled over its runs (cuts that paid off ÷ cuts tested, skipped cases left out). Its 95% interval treats each run as one unit, because one run's tests are not independent (`metrics.pooled_share_ci95`). Table A, Figures 7 and S4 and `summary.csv` all use it. Before 5 Dec, Table A, S4 and `summary.csv` averaged each run's own share instead (5.5% with no ceiling against 7.2% pooled), and Figure 7 pooled only the runs that settle on one steady price (4.2%).
+
 Pilot check, 300 no-ceiling runs (13 Nov): 513 tests, 9 skipped, and **5.6% paid off**. Among runs that settle on one steady price, the rival answers in round 1 with a cut to 1.55, and both prices climb back to about 1.80 by rounds 7–11. That matches Schildknecht's (2026) Figure 2, where the rival cuts to about 1.56 and prices are back at 1.80 by about round 11.
 
 ## 8. The control: programs without memory
@@ -96,7 +98,7 @@ Programs without memory can't punish, yet in the pilot they still priced high (�
 
 ## 10. Figures and tables (matplotlib)
 
-`python -m analysis.make_figures` draws every figure and table from the saved results in `results/`, so new results redraw everything. It writes Tables A, B and C to `results/tables/` and the supporting figures alongside the article figures. All of this was built and tested on small test results on 17 November (review item S8). Figure 7 needs the raw files, so point `--results` at the Google Drive folder. The design choices behind each figure, with sources, are in [figure-style.md](figure-style.md).
+`python -m analysis.make_figures` draws every figure and table from the saved results in `results/`, so new results redraw everything. It writes Tables A to E to `results/tables/` and the supporting figures alongside the article figures. All of this was built and tested on small test results on 17 November (review item S8). Figure 7 needs the raw files, so point `--results` at the Google Drive folder. The design choices behind each figure, with sources, are in [figure-style.md](figure-style.md).
 
 ### Shared style (`analysis/style.py`)
 

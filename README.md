@@ -4,7 +4,7 @@
 
 **Author:** Hasif Hammani
 
-> **Where things stand (4 December 2026):** the market model and the learning programs are built, tested and match the published baseline. All four experiments have been run (62,000 runs, every one settled), and their results are in `results/`. Next come the figures, the analysis and the article. The timeline is in [docs/timeline.md](docs/timeline.md).
+> **Where things stand (5 December 2026):** the market model and the learning programs are built, tested and match the published baseline. All four experiments have been run (62,000 runs, every one settled), and every figure and table is drawn from the results: 16 single-chart figures with titles that state their findings, and Tables A to E. Next come the written analysis and the article. The timeline is in [docs/timeline.md](docs/timeline.md).
 
 ## The question
 
@@ -26,10 +26,10 @@ There are two ways it could go:
 | First pilots | Done, see [results/pilot_2026-11-12.md](results/pilot_2026-11-12.md) |
 | Batch runner and Colab notebook | Done 13 Nov. Runs in parallel, saves as it goes and picks up where it stopped |
 | The four experiments | **Done 4 Dec.** Baseline, ceiling sweep, programs without memory and training-effect check, 62,000 runs (punishment tests come with every run). The baseline ran on Colab and the other three on a laptop, from the same code and seeds; the same seeds give identical results on both. Baseline profit gain 0.848. Details in [results/runs_2026-12-04.md](results/runs_2026-12-04.md) |
-| Figures and tables | Done 17 Nov. `python -m analysis.make_figures` draws every article figure and table from saved results; tested on small test runs |
+| Figures and tables | **Done 4–5 Dec from the full results.** `python -m analysis.make_figures` draws Figures 1–7 and S1–S4 (one chart per picture, in Ubuntu, each title stating its finding) and writes Tables A to E to `results/tables/`. A layout check runs on every figure (no colons, overlaps or text on lines) |
 | Website | The live simulator works: pick a ceiling, watch two programs learn in your browser, then force a price cut. Its model is tested against the Python one. The Story page has pictures; Replay and Results are waiting for real results. Not online while the repository is private |
 | Article | Proposal written. Guidelines in [docs/article-guidelines.md](docs/article-guidelines.md); references in APA 7th style |
-| Automatic tests | 102 tests, run on every upload |
+| Automatic tests | 110 tests, run on every upload |
 
 ## What's in the repository
 

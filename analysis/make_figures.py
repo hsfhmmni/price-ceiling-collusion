@@ -182,7 +182,8 @@ def main(argv: list[str] | None = None) -> list[str]:
                                 "Share of runs ending at one steady price, a two-step cycle or a longer cycle",
                                 src), "figS3_cycle_shares")
         save(P.fig_punish_payoff(b, runs, "A price cut rarely pays, except under the lowest ceilings",
-                                 "Share of tested price cuts that earned the cutting firm more, with 95% intervals",
+                                 "Share of all tested price cuts, over every run, that earned the cutting firm more. "
+                                 "The 95% intervals treat each run as one unit",
                                  src), "figS4_punish_payoff")
     if (None, 0) in runs and any((c, 0) in runs for c in levels):
         save(P.fig_memory_change(b, runs, "Ceilings push prices down for programs without memory too",

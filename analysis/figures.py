@@ -430,7 +430,10 @@ def fig_punishment(bench, runs, profits, settings, delta, title, subtitle, sourc
     out = []
     for i, c in enumerate(settings):
         fig, ax = plt.subplots(figsize=(S.WIDTH_FULL, 3.9))
-        avg, paid, n = resp[c]
+        avg, _, n_lines = resp[c]
+        from analysis.supporting import paid_off
+        paid, _, _, n_tests = paid_off(runs[(c, 1)])
+        n_steady = sum(r.cycle_length == 1 for r in runs[(c, 1)])
         p = rel(avg)
         if base is not None and c is not None:
             ax.plot(t, base[:, 0], color=S.CONTEXT, lw=1, zorder=1)
@@ -465,7 +468,9 @@ def fig_punishment(bench, runs, profits, settings, delta, title, subtitle, sourc
         ax.set_xlabel("Rounds after the forced cut")
         words = "without a ceiling" if c is None else f"with a ceiling at {_ceil_label(g, c)}"
         S.frame(fig, _title_for(title, i, f"{title}, {words}"),
-                f"{subtitle}. The cut paid off in {paid:.0%} of {n:,} tests", source, sample, top=0.8)
+                f"{subtitle}. The cut paid off in {paid:.1%} of all {n_tests:,} tests. The lines average "
+                f"the {n_steady:,} of {len(runs[(c, 1)]):,} runs that settle on one steady price",
+                source, sample, top=0.8)
         out.append((letters[i], fig))
     return out
 

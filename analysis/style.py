@@ -127,10 +127,19 @@ def frame(fig, title: str, subtitle: str, source: str, sample: bool = False,
     The source line sits below everything: the figure is drawn, the lowest point of all
     axes and their labels is measured, and the line is placed just under it.
     """
-    fig.subplots_adjust(top=top, **({} if bottom is None else {"bottom": bottom}))
-    fig.text(0.01, 0.985, title, ha="left", va="top", fontsize=12.5, fontweight="bold", color=INK)
-    fig.text(0.01, 0.985 - 0.078 * (3.0 / fig.get_figheight()), subtitle,
-             ha="left", va="top", fontsize=9.5, color=MUTED, style="italic")
+    # Long titles and subtitles wrap instead of running past the chart, and the chart moves down
+    # by the height of every extra line, so nothing overlaps whatever the text's length.
+    H = fig.get_figheight()
+    title_lines = textwrap.wrap(title, int(fig.get_figwidth() * 10.5)) or [""]
+    sub_lines = textwrap.wrap(subtitle, int(fig.get_figwidth() * 14.5)) or [""]
+    title_h = 12.5 * 1.25 / 72 / H                    # one title line, as a share of the figure height
+    sub_h = 9.5 * 1.3 / 72 / H
+    extra = (len(title_lines) - 1) * title_h + (len(sub_lines) - 1) * sub_h
+    fig.subplots_adjust(top=top - extra, **({} if bottom is None else {"bottom": bottom}))
+    fig.text(0.01, 0.985, "\n".join(title_lines), ha="left", va="top", fontsize=12.5,
+             fontweight="bold", color=INK, linespacing=1.15)
+    fig.text(0.01, 0.985 - 0.078 * (3.0 / H) - (len(title_lines) - 1) * title_h, "\n".join(sub_lines),
+             ha="left", va="top", fontsize=9.5, color=MUTED, style="italic", linespacing=1.25)
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
     low = min(ax.get_tightbbox(renderer).y0 for ax in fig.axes)

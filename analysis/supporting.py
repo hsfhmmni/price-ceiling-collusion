@@ -41,6 +41,23 @@ def _prices(rs) -> np.ndarray:
     return np.array([metrics.market_price(r.cycle_prices) for r in rs])
 
 
+def paid_off(rs) -> tuple[float, float, float, int]:
+    """Share of ALL forced price cuts that paid off, pooled over the runs, with a run-clustered
+    95% interval, and the number of tests behind it.
+
+    This is the one measure used everywhere (Table A, Figure S4, Figure 7 and summary.csv):
+    total cuts that paid off / total cuts tested (skipped cases left out).
+    """
+    k, n = [], []
+    for r in rs:
+        done = r.punish_tests - r.punish_skipped
+        if done > 0 and not math.isnan(r.punish_paid_off):
+            k.append(round(r.punish_paid_off * done))
+            n.append(done)
+    share, lo, hi = metrics.pooled_share_ci95(k, n)
+    return share, lo, hi, int(sum(n))
+
+
 # --------------------------------------------------------------------------- tables
 def table_main(cfg: dict, bench, runs: dict, converged: dict | None = None) -> pd.DataFrame:
     """Table A: one row per ceiling and memory setting, everything in one place."""
@@ -55,7 +72,7 @@ def table_main(cfg: dict, bench, runs: dict, converged: dict | None = None) -> p
             delta = metrics.mean_ci95([r.delta for r in rs])
             delta_c = metrics.mean_ci95([r.delta_c for r in rs])
             tests = sum(r.punish_tests for r in rs)
-            paid = [r.punish_paid_off for r in rs if not math.isnan(r.punish_paid_off)]
+            paid, _, _, n_paid = paid_off(rs)
             rows.append({
                 "ceiling": "none" if c is None else c,
                 "ceiling_price": "" if c is None else round(float(g[c]), 4),
@@ -79,7 +96,8 @@ def table_main(cfg: dict, bench, runs: dict, converged: dict | None = None) -> p
                 "cycling_share": round(float(np.mean([r.cycle_length > 1 for r in rs])), 4),
                 "q_table_entries": market.q_entries(c, m, k),
                 "punish_skipped_share": "" if not tests else round(sum(r.punish_skipped for r in rs) / tests, 4),
-                "punish_paid_off_share": "" if not paid else round(float(np.mean(paid)), 4),
+                "punish_tests": tests,
+                "punish_paid_off_share": "" if not n_paid else round(paid, 4),
             })
     return pd.DataFrame(rows)
 
@@ -278,8 +296,8 @@ def fig_punish_payoff(bench, runs, title, subtitle, source):
     fig, ax = plt.subplots(figsize=(S.WIDTH_FULL, 4.3))
     top = 0.0
     for i, c in enumerate(settings):
-        m, lo, hi = metrics.mean_ci95([r.punish_paid_off for r in runs[(c, 1)]])
-        lo, hi = (m, m) if math.isnan(lo) else (max(lo, 0.0), min(hi, 1.0))
+        m, lo, hi, _ = paid_off(runs[(c, 1)])
+        lo, hi = (m, m) if math.isnan(lo) else (lo, hi)
         top = max(top, hi if not math.isnan(hi) else 0.0)
         ax.errorbar(i, m, yerr=[[m - lo], [hi - m]], fmt="o", ms=5.5, mfc=S.FIRM_A, mec=S.FIRM_A,
                     ecolor=S.FIRM_A, elinewidth=1.1, capsize=0, zorder=3)
@@ -293,7 +311,7 @@ def fig_punish_payoff(bench, runs, title, subtitle, source):
     ax.set_xlim(-0.6, max(len(settings) - 0.4, 0.6))
     # guide line at the no-ceiling level, so each ceiling can be compared with it at a glance
     if None in settings:
-        base = metrics.mean_ci95([r.punish_paid_off for r in runs[(None, 1)]])[0]
+        base = paid_off(runs[(None, 1)])[0]
         if not math.isnan(base):
             # labelled in the right margin, like every other reference line, so it never meets a point
             S.ref_line(ax, base, f"no-ceiling\nlevel ({base:.0%})", S.MUTED)
