@@ -141,8 +141,8 @@ No people or personal data are involved. All the data come from simulation, and 
 | Pricing programs and baseline check | 12–13 Nov | Done (check passed 13 Nov) |
 | Analysis plan fixed before results | 13 Nov | Done |
 | Batch runner, figure code and live website simulator | 13–17 Nov | Done |
-| Full experiments on Google Colab (about 1.5 hours) | Late Nov | To do |
-| Figures, tables and analysis | 22–28 Dec | To do |
+| Full experiments on Google Colab (about 1.5 hours) | Late Nov | Done 4 Dec (baseline on Colab, the rest on a laptop, since Colab needed about 5 hours) |
+| Figures, tables and analysis | 22–28 Dec | Figures and tables done 4–5 Dec; written analysis in progress |
 | Remaining website pages (results and replays) | By 21 Dec | To do |
 | Writing the article | 29 Dec–1 Jan | To do |
 | **Submission** | **2 Jan 2027** | |

@@ -73,6 +73,29 @@ def binding_share(no_ceiling_cycles, ceiling_index: int) -> float:
 
 
 # ---------------------------------------------------------------- statistics
+def pooled_share_ci95(successes, trials) -> tuple[float, float, float]:
+    """Share of all trials that succeeded, pooled over groups, with a 95% interval.
+
+    Used for the punishment test: each run contributes several tests (one per point of its
+    cycle), so the pooled share is total successes / total tests. Tests from the same run are not
+    independent, so the interval treats each run as one unit (a run-clustered, ratio-estimator
+    standard error). Groups with no trials are ignored.
+    """
+    k = np.asarray(successes, dtype=float)
+    n = np.asarray(trials, dtype=float)
+    keep = n > 0
+    k, n = k[keep], n[keep]
+    if n.sum() == 0:
+        return math.nan, math.nan, math.nan
+    p = float(k.sum() / n.sum())
+    g = len(n)
+    if g < 2:
+        return p, math.nan, math.nan
+    resid = k - p * n
+    se = math.sqrt(g / (g - 1) * float(np.sum(resid ** 2))) / float(n.sum())
+    return p, max(0.0, p - 1.96 * se), min(1.0, p + 1.96 * se)
+
+
 def mean_ci95(values) -> tuple[float, float, float]:
     """Mean and a 95% confidence interval (normal approximation; fine for 100+ runs)."""
     x = np.asarray(values, dtype=float)

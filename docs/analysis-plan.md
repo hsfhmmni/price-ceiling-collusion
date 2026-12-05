@@ -31,6 +31,8 @@ The first version of H1 ("more runs settle at the ceiling") would come true auto
 - **How small a difference it can see:** with 2,000 runs per setting (chosen on 13 Nov, before any results), the test can detect a difference of about 5.5 percentage points (80% power, 13 tests, shares near 50%), or about 4.7 with 3 tests. With 1,000 runs it would be about 8. The number of runs is fixed; none are added after the results are seen. (`metrics.detectable_difference`)
 - **Independent samples (S7):** each setting has its own block of random seeds (changed on 17 Nov, before any experiment ran), so no two settings share a seed and the two groups in every test really are independent, which the test assumes. Seed = base seed + 100,000 × setting number + run number (`experiments.run.seed_for`); the baseline keeps base seed + run number.
 - Averages come with normal-approximation 95% confidence intervals (`metrics.mean_ci95`).
+- **H2 (note added 4 Dec 2026, after the results).** This plan named no formal test for H2. Rather than choose one now that the results are known, H2 is reported descriptively in **Table E**: each ceiling's average Δ_c, its difference from the no-ceiling Δ with a 95% interval, and the binding share and share at the ceiling, which show how much of a difference is mechanical. No p-values are given for H2.
+- **H1 coverage (note added 4 Dec 2026).** As fixed above, the H1 test runs at all 13 ceiling levels with the Holm correction over 13 tests. An earlier version of the figure code tested only ceilings 4–13; it was corrected to match this plan before any result was written up. Section 4 still applies: only ceilings 11–13 give a clean test, and Table B marks them.
 
 ## 4. How much each ceiling bites (S2)
 
@@ -70,6 +72,8 @@ Exploration fades on the same schedule at every ceiling, so under a low ceiling 
 
 **The check (experiment `training_check`, added 13 Nov).** At ceilings 7, 11 and 13, exploration fades *faster*, so that each entry gets the same practice as with no ceiling: β_c = β × (entries with no ceiling) / (entries at the ceiling). At ceiling 7, for example, that is β × 3,375 / 512 ≈ 6.6 β. (A smaller table already gives each entry more practice, so evening it out means less exploration, not more.) That adds 6,000 runs (2,000 per ceiling), with their own seeds. Each setting is compared with the same ceiling in the sweep on average price, profit, share below the ceiling and share at it. If these barely move, the training effect is small. If they move a lot, the article says the low-ceiling results partly reflect training. Ceiling 7 clearly bites; 11 and 13 sit in the focal-point test zone.
 
+The comparison is **Table D** (`results/tables/training_check.csv`): each measure under the check and in the sweep, and the difference with a 95% interval.
+
 ## 7. The punishment test (S6)
 
 The test lives in `model/impulse.py` and replays each run's saved best choices, so it covers **every ceiling** at almost no cost.
@@ -77,6 +81,8 @@ The test lives in `model/impulse.py` and replays each run's saved best choices, 
 - From every point of the run's cycle, firm 1 is forced for one round to its best one-round reply to firm 2's current price, chosen from the **allowed** prices. Both prices are then followed for 15 rounds.
 - If that best reply is the price firm 1 would have charged anyway, there's no cheat to test, and the case is **skipped and counted**.
 - **Did the cheat pay off?** Firm 1's discounted profit over the 16 rounds with the cheat, minus its profit without it. A positive number means the punishment didn't deter.
+
+**One measure (note added 5 Dec 2026).** "The share that paid off" always means the share of all tests at a setting that paid off, pooled over its runs (cuts that paid off ÷ cuts tested, skipped cases left out). Its 95% interval treats each run as one unit, because one run's tests are not independent (`metrics.pooled_share_ci95`). Table A, Figures 7 and S4 and `summary.csv` all use it. Before 5 Dec, Table A, S4 and `summary.csv` averaged each run's own share instead (5.5% with no ceiling against 7.2% pooled), and Figure 7 pooled only the runs that settle on one steady price (4.2%).
 
 Pilot check, 300 no-ceiling runs (13 Nov): 513 tests, 9 skipped, and **5.6% paid off**. Among runs that settle on one steady price, the rival answers in round 1 with a cut to 1.55, and both prices climb back to about 1.80 by rounds 7–11. That matches Schildknecht's (2026) Figure 2, where the rival cuts to about 1.56 and prices are back at 1.80 by about round 11.
 
@@ -92,7 +98,7 @@ Programs without memory can't punish, yet in the pilot they still priced high (�
 
 ## 10. Figures and tables (matplotlib)
 
-`python -m analysis.make_figures` draws every figure and table from the saved results in `results/`, so new results redraw everything. It writes Tables A, B and C to `results/tables/` and the supporting figures alongside the article figures. All of this was built and tested on small test results on 17 November (review item S8). Figure 7 needs the raw files, so point `--results` at the Google Drive folder. The design choices behind each figure, with sources, are in [figure-style.md](figure-style.md).
+`python -m analysis.make_figures` draws every figure and table from the saved results in `results/`, so new results redraw everything. It writes Tables A to E to `results/tables/` and the supporting figures alongside the article figures. All of this was built and tested on small test results on 17 November (review item S8). Figure 7 needs the raw files, so point `--results` at the Google Drive folder. The design choices behind each figure, with sources, are in [figure-style.md](figure-style.md).
 
 ### Shared style (`analysis/style.py`)
 
@@ -104,15 +110,17 @@ Programs without memory can't punish, yet in the pilot they still priced high (�
 
 ### Article figures
 
+Every picture holds one chart (4 Dec 2026), and each title states the chart's finding, as the style guide asks. Charts that belong together share identical axes.
+
 | # | Figure | What it shows | Chart type | Data | Answers |
 |---|---|---|---|---|---|
-| 1 | Learning loop | How a program sees prices, chooses, earns profit and updates its table | Hand-drawn diagram (not matplotlib) | – | Background |
+| 1 | Learning loop | How a program sees prices, chooses, earns profit and updates its table | Four-step diagram, drawn in matplotlib in the figure style (changed 4 Dec from hand-drawn) | – | Background |
 | 2 | Market price line | The 15 grid prices, p_N, p_M and every ceiling, each ceiling marked with its Δ_c status and labelled with its binding share | One horizontal axis with markers and labels | Benchmarks and baseline binding shares | Setup |
-| 3 | One run over time | Both firms' prices from the first round until they settle, without a ceiling and under ceiling 11, same seed, smoothed over 1,000-round windows | Two stacked line charts sharing the time axis | One saved run per panel, with its price path recorded | Intuition |
-| 4 | **Main result** | (a) Average market price and (b) average profit per firm at each ceiling, with and without memory, with 95% intervals and the focal-point zone shaded; reference lines for "price = ceiling" and the best profit each ceiling allows. Δ_c goes in appendix Table A (changed 13 Nov so plain price and profit lead, as section 1 says) | Two stacked dot-and-whisker charts | Experiments 2 and 3 | H2, overall effect |
-| 5 | **Focal-point test** | For each ceiling: the share of runs settling below it, with the ceiling and without; Holm-adjusted significance marked | Paired dots joined by a line for each ceiling ("dumbbell") | Experiments 1 and 2 | **H1** |
+| 3a, 3b | One run over time | Both firms' prices from the first round until they settle, 3a without a ceiling and 3b under ceiling 11, same seed, smoothed over 20,000-round windows | Two separate line charts on identical axes (changed 4 Dec: one chart per picture) | One saved run per chart, with its price path recorded | Intuition |
+| 4a, 4b | **Main result** | 4a average market price and 4b average profit per firm at each ceiling, with and without memory, with 95% intervals and the focal-point zone shaded; reference lines for "price = ceiling" and the best profit each ceiling allows. Δ_c goes in appendix Table A (changed 13 Nov so plain price and profit lead, as section 1 says) | Two separate dot-and-whisker charts with the same horizontal layout (changed 4 Dec: one chart per picture) | Experiments 2 and 3 | H2, overall effect |
+| 5 | **Focal-point test** | For each of the 13 ceilings: the share of runs settling below it, with the ceiling and without; Holm-adjusted significance (over 13 tests) marked; ceilings 11–13 highlighted as the clean test | Paired dots joined by an arrow for each ceiling ("dumbbell") | Experiments 1 and 2 | **H1** |
 | 6 | Where prices settle | Market prices with no ceiling and at ceilings 9, 11 and 13. Each row has 40 dots, each 2.5% of runs, placed at the price where they settled; runs at the ceiling in red (changed 13 Nov from histograms, so rows with different run counts compare fairly) | Quantile dot plot, four rows on one price axis | Experiments 1 and 2 | H1, visually |
-| 7 | Punishment response | Average prices over the 15 rounds after the forced cut, with no ceiling and at ceilings 9, 11 and 13 | Small line charts (the firm that cuts and its rival) | Experiment 4 | Is it real collusion? |
+| 7a–7d | Punishment response | Average prices over the 15 rounds after the forced cut, 7a with no ceiling and 7b–7d at ceilings 9, 11 and 13 | One line chart per setting on identical axes, the no-ceiling response repeated in grey (changed 4 Dec: one chart per picture) | Experiment 4 | Is it real collusion? |
 
 ### Tables
 
@@ -121,6 +129,8 @@ Programs without memory can't punish, yet in the pilot they still priced high (�
 | A. Main results | For each ceiling and memory setting: runs, share settled, mean rounds, average market price, Δ and Δ_c (with status), share at the ceiling, share below it, binding share, share cycling, table entries, and for the punishment test the share skipped and the share that paid off | Everything in one place |
 | B. Focal-point test | For each ceiling: the share below with and without the ceiling, z, raw p and Holm-adjusted p | H1 |
 | C. Checkpoint | This project next to Calvano et al. and Schildknecht | Replication |
+| D. Training-effect check (added 4 Dec) | At ceilings 7, 11 and 13: average price, profit, share below and share at the ceiling, with faster-fading exploration and in the sweep, and the difference with a 95% interval | Section 6 |
+| E. H2 (added 4 Dec) | For each ceiling with a reliable Δ_c: average Δ_c, its difference from the no-ceiling Δ with a 95% interval, the binding share and the share at the ceiling. Descriptive, no p-values | H2 |
 
 ### Supporting figures (appendix or website)
 

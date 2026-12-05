@@ -81,3 +81,26 @@ def test_detectable_difference_matches_review():
     assert metrics.detectable_difference(0.5, 2000, n_tests=13) == pytest.approx(0.055, abs=0.003)
     assert metrics.detectable_difference(0.5, 1000, n_tests=13) == pytest.approx(0.078, abs=0.003)
     assert metrics.detectable_difference(0.5, 200, n_tests=13) == pytest.approx(0.15, abs=0.03)
+
+
+def test_pooled_share_counts_every_test():
+    """The pooled share is total successes / total tests, not the average of per-run shares."""
+    share, lo, hi = metrics.pooled_share_ci95([1, 0, 3], [1, 1, 4])
+    assert share == pytest.approx(4 / 6)
+    assert lo < share < hi
+    assert metrics.pooled_share_ci95([0], [0])[0] != metrics.pooled_share_ci95([0], [0])[0]   # nan
+
+
+def test_one_paid_off_measure_everywhere():
+    """Table A, Figure S4 and summary.csv all use the pooled share (no second definition)."""
+    import pandas as pd
+    from pathlib import Path
+    from analysis import load_results as L, supporting as P
+    from model import simulate
+    root = Path(__file__).resolve().parents[1] / "results"
+    if not (root / "baseline" / "summary.csv").exists():
+        pytest.skip("no saved results")
+    grid = simulate.Setup.from_config().bench.grid
+    runs = L.load_experiment(root, "baseline", grid)
+    summary = pd.read_csv(root / "baseline" / "summary.csv")
+    assert P.paid_off(runs[(None, 1)])[0] == pytest.approx(summary["punish_paid_off_share"].iloc[0], abs=1e-4)

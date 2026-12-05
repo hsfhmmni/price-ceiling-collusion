@@ -180,7 +180,7 @@ main { padding: var(--gutter); max-width: 1400px; margin: 0 auto; }
 .placeholder.tall { min-height: 300px; }
 
 .grid { display: grid; gap: var(--gap); }
-.grid-live { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-live { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .grid-live .span-chart { grid-column: 1 / -1; }
 .grid-live .span-feed { grid-column: 1 / -1; }
 .grid-two { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
@@ -260,6 +260,39 @@ main:focus { outline: none; }
 .waiting strong { font: 600 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--amber); }
 .waiting span { max-width: 44ch; font-size: 13px; color: var(--muted); }
 
+/* ------------------------------------------------------------- forced price cut */
+.chart.cut-chart { height: clamp(260px, 38vh, 380px); margin-top: 10px; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.pills:empty { display: none; }
+.pill { font: 600 11px var(--font-mono); letter-spacing: .04em; padding: 4px 9px; border: 1px solid currentColor; }
+.pill-yes { color: var(--ceiling); }
+.pill-no { color: var(--firm-a); }
+.pill-info { color: var(--amber); }
+.key-ghost { border-top: 2px dotted var(--mono-line); margin-left: 12px; }
+.swatch { display: inline-block; width: 14px; height: 12px; vertical-align: middle; margin: 0 6px 0 12px; }
+.swatch-cut { background: color-mix(in srgb, var(--ceiling) 30%, transparent); }
+.swatch-punish { background: color-mix(in srgb, var(--amber) 30%, transparent); }
+.cut-details { margin-top: 10px; }
+.cut-details summary, .guide summary { cursor: pointer; font: 600 12px var(--font-mono); letter-spacing: .04em; color: var(--text); padding: 6px 0; }
+.table-wrap { overflow-x: auto; }
+.cut-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 520px; }
+.cut-table th, .cut-table td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.cut-table th { font: 600 11px var(--font-mono); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.cut-table td:nth-child(-n+3) { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cut-table td:nth-child(2) { color: var(--firm-a); }
+.cut-table td:nth-child(3) { color: var(--firm-b); }
+.cut-table .note-cell { color: var(--muted); }
+.cut-table tr.row-cut td { background: color-mix(in srgb, var(--ceiling) 14%, transparent); }
+.cut-table tr.row-punish td { background: color-mix(in srgb, var(--amber) 12%, transparent); }
+
+/* ------------------------------------------------------------- pattern guide */
+.linkish { font: inherit; color: var(--amber); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.guide h3 { margin: 6px 0 4px; font: 600 13px var(--font-mono); color: var(--amber); letter-spacing: .06em; text-transform: uppercase; }
+.guide h3:not(:first-child) { margin-top: 18px; }
+.guide details { border-bottom: 1px solid var(--border); }
+.guide details p { margin: 0 0 10px; font-size: 14px; color: var(--muted); max-width: 80ch; }
+.guide summary:hover, .cut-details summary:hover { color: var(--amber); }
+
 /* ------------------------------------------------------------- phones and small tablets */
 @media (max-width: 760px) {
   body { padding-bottom: 64px; }               /* room for the bottom tab bar */
@@ -278,6 +311,7 @@ main:focus { outline: none; }
   .placeholder.tall { min-height: 200px; }
   .chart { height: clamp(230px, 40vh, 340px); }
   .chart.small-chart { height: 130px; }
+  .chart.cut-chart { height: 260px; }
   /* the pictures shrink on a phone: keep the line names readable, drop the small notes */
   .story-art text { font-size: 19px; }
   .story-art .s-note { display: none; }

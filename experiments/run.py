@@ -322,12 +322,18 @@ def combine(exp: dict, out_root: Path = DEFAULT_OUT, quiet: bool = False):
             row[f"{col}_mean"], row[f"{col}_ci_low"], row[f"{col}_ci_high"] = (
                 round(m, 5), round(lo, 5), round(hi, 5))
         row["delta_c_status"] = d["delta_c_status"].iloc[0]
-        row["at_ceiling_share"] = round(conv["at_ceiling"].mean(), 4)
+        # "at the ceiling" has no meaning without a ceiling, so it is left blank there (as in Table A)
+        row["at_ceiling_share"] = "" if str(c) == "none" else round(conv["at_ceiling"].mean(), 4)
         below = pd.to_numeric(conv["below_ceiling"], errors="coerce")
         row["below_ceiling_share"] = "" if below.isna().all() else round(below.mean(), 4)
         row["cycling_share"] = round((conv["cycle_length"] > 1).mean(), 4)
+        # share of ALL punishment tests that paid off, pooled over the setting's runs (each run's
+        # own share times its number of tests that were not skipped gives its count)
         paid = pd.to_numeric(conv["punish_paid_off"], errors="coerce")
-        row["punish_paid_off_share"] = "" if paid.isna().all() else round(paid.mean(), 4)
+        done = conv["punish_tests"] - conv["punish_skipped"]
+        ok = paid.notna() & (done > 0)
+        share = metrics.pooled_share_ci95((paid[ok] * done[ok]).round(), done[ok])[0]
+        row["punish_paid_off_share"] = "" if not ok.any() else round(share, 4)
         rows.append(row)
     summary = pd.DataFrame(rows)
     # Changes from the same agents' own no-ceiling level (analysis plan, section 8): memoryless and
