@@ -55,7 +55,7 @@ def test_focal_table(results):
 
 def test_figures_are_drawn_from_saved_results(results, tmp_path):
     made = make_figures.main(["--results", str(results), "--out", str(tmp_path)])
-    for name in ("fig2_price_line", "fig3a_one_run_no_ceiling", "fig3b_one_run_ceiling_11", "fig4a_price",
+    for name in ("fig1_learning_loop", "fig2_price_line", "fig3a_one_run_no_ceiling", "fig3b_one_run_ceiling_11", "fig4a_price",
                  "fig4b_profit", "fig5_focal_test", "fig6_where_settle",
                  "figS1_rounds", "figS2_memory_change", "figS3_cycle_shares", "figS4_punish_payoff"):
         assert name in made and (tmp_path / f"{name}.png").exists()

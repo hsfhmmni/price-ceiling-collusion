@@ -14,9 +14,11 @@ Also written: Table A (tables/main_results.csv), Table B (tables/focal_test.csv)
 (tables/checkpoint.csv), Table D (tables/training_check.csv, when the training_check
 experiment is present), Table E (tables/h2_delta_c.csv) and supporting figures S1-S4.
 
-Figure 1 (the learning loop) is a hand-drawn diagram. Figure 3 reruns two seeds with the price
-path recorded (well under a second). The titles here are neutral descriptions: the style guide
-asks for the finding as the title, which is written once the results have been read.
+Figure 1 (the learning loop) is a diagram drawn in the same style; it needs no results.
+Figure 3 reruns two seeds with the price path recorded (well under a second).
+
+The style guide asks for each title to state the finding. The titles below state what the
+full results show (4 Dec 2026); if the results change, the titles must be checked again.
 """
 from __future__ import annotations
 
@@ -104,25 +106,36 @@ def main(argv: list[str] | None = None) -> list[str]:
         S.save(fig, name, out)
         made.append(name)
 
-    save(F.fig_price_line(cfg, b, runs[(None, 1)], "Where each ceiling sits, and how often it binds",
+    ag = cfg["agents"]
+    save(F.fig_learning_loop(cfg, "Each program learns by trial and error, one round at a time",
+                             "The loop a Q-learning pricing program repeats; each program keeps its own table "
+                             "of scores", f"Q-learning as in Calvano et al. (2020), with learning rate "
+                             f"{ag['alpha']}, discount factor {ag['delta']} and exploration that fades over time. "
+                             "A diagram, not results."), "fig1_learning_loop")
+
+    save(F.fig_price_line(cfg, b, runs[(None, 1)], "Only the top three ceilings leave most runs untouched",
                           "Each lollipop shows the share of no-ceiling runs whose settled prices lie above that ceiling",
                           src), "fig2_price_line")
 
     path_none = simulate.run_one(setup, base_seed, None, record_every=RECORD_EVERY)
     path_ceil = simulate.run_one(setup, base_seed, FIG3_CEILING, record_every=RECORD_EVERY)
     for key, fig in F.fig_one_run(b, path_none, path_ceil, FIG3_CEILING, cfg["agents"]["beta"], RECORD_EVERY,
-                                  "One run from the first round until prices settle",
+                                  ["Without a ceiling, prices wander, then settle well above the competitive price",
+                                   f"With a ceiling at {F._ceil_label(b.grid, FIG3_CEILING)}, the same run settles lower, "
+                                   "well below the ceiling"],
                                   f"Prices are averaged over "
                                   f"{RECORD_EVERY * 20:,}-round windows",
                                   f"Seed {base_seed}, rerun with the price path recorded."):
         save(fig, F.chart_name(3, key, "one_run", None if key == "a" else FIG3_CEILING))
 
     if shown:
-        for key, fig in F.fig_main_result(cfg, b, runs, shown + [None], "",
+        for key, fig in F.fig_main_result(cfg, b, runs, shown + [None],
+                                          ["Every ceiling lowers the average price, even the highest",
+                                           "Every ceiling lowers profit per firm, even the highest"],
                                           "Averages over all runs at each ceiling, with 95% intervals", src):
             save(fig, f"fig4{key}_{'price' if key == 'a' else 'profit'}")
     if levels:
-        fig5, _, _ = F.fig_focal_test(b, runs, levels, "The focal-point test at each ceiling",
+        fig5, _, _ = F.fig_focal_test(b, runs, levels, "No ceiling pulls prices up, and every one above 1.58 pushes them down",
                                       "Each arrow runs from without the ceiling to with it. An arrow pointing left means "
                                       "prices were pulled up to the ceiling (a focal point)", src)
         save(fig5, "fig5_focal_test")
@@ -132,14 +145,17 @@ def main(argv: list[str] | None = None) -> list[str]:
         made.append("tables/focal_test.csv")
 
     if len(close) > 1:
-        save(F.fig_where_settle(b, runs, close, "Where prices settle, with and without a ceiling",
+        save(F.fig_where_settle(b, runs, close, "Under a ceiling, prices spread out below it instead of bunching at it",
                                 "Each dot stands for 2.5% of runs (40 dots per row), placed at the price where they settled. "
                                 "Red dots settled at the ceiling", src), "fig6_where_settle")
         keys = [(c, 1) for c in close]
         steady = all(any(r.cycle_length == 1 for r in runs[k]) for k in keys)
         if L.has_greedy(runs, keys) and steady:
             charts = F.fig_punishment(b, runs, setup.profits, close, cfg["agents"]["delta"],
-                                      "What happens after a forced price cut",
+                                      ["Without a ceiling, a forced price cut is punished at once and prices "
+                                       "recover within about ten rounds"]
+                                      + [f"With a ceiling at {F._ceil_label(b.grid, c)}, the cut is still punished "
+                                         "at once" for c in close if c is not None],
                                       "Change in each firm's price after Firm A is forced to cut once", src)
             for (key, fig), c in zip(charts, close):
                 save(fig, F.chart_name(7, key, "punishment", c))
@@ -159,17 +175,17 @@ def main(argv: list[str] | None = None) -> list[str]:
         P.table_training(b, train, runs).to_csv(tables / "training_check.csv", index=False)
         made.append("tables/training_check.csv")
     if levels:
-        save(P.fig_rounds(b, runs, "How long learning takes at each ceiling",
+        save(P.fig_rounds(b, runs, "The lowest ceilings slow learning down; the others barely change it",
                           "Rounds until prices settle. Each box holds the middle half of runs, and its line marks the median", src),
              "figS1_rounds")
-        save(P.fig_cycle_shares(b, runs, "How runs end at each ceiling",
+        save(P.fig_cycle_shares(b, runs, "The lower the ceiling, the more often prices settle at one steady level",
                                 "Share of runs ending at one steady price, a two-step cycle or a longer cycle",
                                 src), "figS3_cycle_shares")
-        save(P.fig_punish_payoff(b, runs, "How often a forced price cut paid off",
+        save(P.fig_punish_payoff(b, runs, "A price cut rarely pays, except under the lowest ceilings",
                                  "Share of tested price cuts that earned the cutting firm more, with 95% intervals",
                                  src), "figS4_punish_payoff")
     if (None, 0) in runs and any((c, 0) in runs for c in levels):
-        save(P.fig_memory_change(b, runs, "How far each ceiling moves the average price",
+        save(P.fig_memory_change(b, runs, "Ceilings push prices down for programs without memory too",
                                  "Change from each agent type's own no-ceiling average, for programs with memory and without",
                                  src), "figS2_memory_change")
 

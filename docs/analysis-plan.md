@@ -108,15 +108,17 @@ Programs without memory can't punish, yet in the pilot they still priced high (�
 
 ### Article figures
 
+Every picture holds one chart (4 Dec 2026), and each title states the chart's finding, as the style guide asks. Charts that belong together share identical axes.
+
 | # | Figure | What it shows | Chart type | Data | Answers |
 |---|---|---|---|---|---|
-| 1 | Learning loop | How a program sees prices, chooses, earns profit and updates its table | Hand-drawn diagram (not matplotlib) | – | Background |
+| 1 | Learning loop | How a program sees prices, chooses, earns profit and updates its table | Four-step diagram, drawn in matplotlib in the figure style (changed 4 Dec from hand-drawn) | – | Background |
 | 2 | Market price line | The 15 grid prices, p_N, p_M and every ceiling, each ceiling marked with its Δ_c status and labelled with its binding share | One horizontal axis with markers and labels | Benchmarks and baseline binding shares | Setup |
-| 3 | One run over time | Both firms' prices from the first round until they settle, without a ceiling and under ceiling 11, same seed, smoothed over 1,000-round windows | Two stacked line charts sharing the time axis | One saved run per panel, with its price path recorded | Intuition |
-| 4 | **Main result** | (a) Average market price and (b) average profit per firm at each ceiling, with and without memory, with 95% intervals and the focal-point zone shaded; reference lines for "price = ceiling" and the best profit each ceiling allows. Δ_c goes in appendix Table A (changed 13 Nov so plain price and profit lead, as section 1 says) | Two stacked dot-and-whisker charts | Experiments 2 and 3 | H2, overall effect |
-| 5 | **Focal-point test** | For each ceiling: the share of runs settling below it, with the ceiling and without; Holm-adjusted significance marked | Paired dots joined by a line for each ceiling ("dumbbell") | Experiments 1 and 2 | **H1** |
+| 3a, 3b | One run over time | Both firms' prices from the first round until they settle, 3a without a ceiling and 3b under ceiling 11, same seed, smoothed over 20,000-round windows | Two separate line charts on identical axes (changed 4 Dec: one chart per picture) | One saved run per chart, with its price path recorded | Intuition |
+| 4a, 4b | **Main result** | 4a average market price and 4b average profit per firm at each ceiling, with and without memory, with 95% intervals and the focal-point zone shaded; reference lines for "price = ceiling" and the best profit each ceiling allows. Δ_c goes in appendix Table A (changed 13 Nov so plain price and profit lead, as section 1 says) | Two separate dot-and-whisker charts with the same horizontal layout (changed 4 Dec: one chart per picture) | Experiments 2 and 3 | H2, overall effect |
+| 5 | **Focal-point test** | For each of the 13 ceilings: the share of runs settling below it, with the ceiling and without; Holm-adjusted significance (over 13 tests) marked; ceilings 11–13 highlighted as the clean test | Paired dots joined by an arrow for each ceiling ("dumbbell") | Experiments 1 and 2 | **H1** |
 | 6 | Where prices settle | Market prices with no ceiling and at ceilings 9, 11 and 13. Each row has 40 dots, each 2.5% of runs, placed at the price where they settled; runs at the ceiling in red (changed 13 Nov from histograms, so rows with different run counts compare fairly) | Quantile dot plot, four rows on one price axis | Experiments 1 and 2 | H1, visually |
-| 7 | Punishment response | Average prices over the 15 rounds after the forced cut, with no ceiling and at ceilings 9, 11 and 13 | Small line charts (the firm that cuts and its rival) | Experiment 4 | Is it real collusion? |
+| 7a–7d | Punishment response | Average prices over the 15 rounds after the forced cut, 7a with no ceiling and 7b–7d at ceilings 9, 11 and 13 | One line chart per setting on identical axes, the no-ceiling response repeated in grey (changed 4 Dec: one chart per picture) | Experiment 4 | Is it real collusion? |
 
 ### Tables
 

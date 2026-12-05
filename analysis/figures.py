@@ -30,6 +30,11 @@ def _ceil_label(grid, c, sep=" "):
     return "none" if c is None else f"{grid[c]:.2f}{sep}({c})"
 
 
+def _title_for(title, i: int, fallback: str) -> str:
+    """Chart i's title: from a list of titles (one per chart), or the built fallback."""
+    return title[i] if isinstance(title, (list, tuple)) else fallback
+
+
 def chart_name(number: int, key: str, what: str, ceiling) -> str:
     """File name of one chart, e.g. 'fig7b_punishment_ceiling_9' or 'fig3a_one_run_no_ceiling'."""
     where = "no_ceiling" if ceiling is None else f"ceiling_{ceiling}"
@@ -121,7 +126,7 @@ def fig_one_run(bench, run_none, run_ceil, ceil_idx, beta, record_every,
     charts = [("a", run_none, None, "without a ceiling"),
               ("b", run_ceil, ceil_idx, f"with a ceiling at {_ceil_label(bench.grid, ceil_idx)}")]
     out = []
-    for key, run, c, words in charts:
+    for i, (key, run, c, words) in enumerate(charts):
         fig, ax = plt.subplots(figsize=(S.WIDTH_FULL, 3.8))
         path = run.path
         k = np.ones(smooth) / smooth
@@ -159,7 +164,8 @@ def fig_one_run(bench, run_none, run_ceil, ceil_idx, beta, record_every,
         ax.set_ylabel("Price")
         ax.set_xlabel("Rounds played (millions)")
         other = "3b, with a ceiling" if c is None else "3a, without a ceiling"
-        S.frame(fig, f"{title}, {words}", f"{subtitle}. Figure {other}, starts from the same seed",
+        S.frame(fig, _title_for(title, i, f"{title}, {words}"),
+                f"{subtitle}. Figure {other}, starts from the same seed",
                 source, sample, top=0.8)
         out.append((key, fig))
     return out
@@ -192,7 +198,7 @@ def fig_main_result(cfg, bench, runs, ceilings, title, subtitle, source, sample=
          (min(bench.pi_n, min(pimc)) - 0.015, bench.pi_m + 0.02)),
     ]
     out = []
-    for key, what, ylabel, line, line_name, (y_n, n_name), (y_m, m_name), values, ylim in specs:
+    for i, (key, what, ylabel, line, line_name, (y_n, n_name), (y_m, m_name), values, ylim) in enumerate(specs):
         fig, ax = plt.subplots(figsize=(S.WIDTH_FULL, 4.4))
         # faint vertical guide lines carry the eye from each point down to its ceiling label
         for c in ceilings:
@@ -244,7 +250,7 @@ def fig_main_result(cfg, bench, runs, ceilings, title, subtitle, source, sample=
         ax.set_xticks([xpos[c] for c in ceilings])
         ax.set_xticklabels([_ceil_label(g, c, "\n") for c in ceilings], linespacing=1.3)
         ax.set_xlabel("Price ceiling (grid point in brackets)")
-        S.frame(fig, f"{what} at each ceiling", subtitle, source, sample, top=0.82)
+        S.frame(fig, _title_for(title, i, f"{what} at each ceiling"), subtitle, source, sample, top=0.82)
         out.append((key, fig))
     return out
 
@@ -458,7 +464,58 @@ def fig_punishment(bench, runs, profits, settings, delta, title, subtitle, sourc
         ax.set_ylabel("Change in price")
         ax.set_xlabel("Rounds after the forced cut")
         words = "without a ceiling" if c is None else f"with a ceiling at {_ceil_label(g, c)}"
-        S.frame(fig, f"{title}, {words}",
+        S.frame(fig, _title_for(title, i, f"{title}, {words}"),
                 f"{subtitle}. The cut paid off in {paid:.0%} of {n:,} tests", source, sample, top=0.8)
         out.append((letters[i], fig))
     return out
+
+
+# --------------------------------------------------------------------------- Figure 1
+def fig_learning_loop(cfg, title, subtitle, source, sample=False):
+    """Figure 1: the loop each pricing program repeats, as four boxes joined by arrows.
+
+    A diagram, not data: it shows what one Q-learning program does every round, in plain words,
+    and where the price ceiling enters (step 2).
+    """
+    from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+
+    fig, ax = plt.subplots(figsize=(S.WIDTH_FULL, 5.1))
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+    w, h = 0.34, 0.26
+    boxes = {   # step: (centre x, centre y, heading, body)
+        1: (0.21, 0.76, "1  Look at the market",
+            "Both firms' prices last round\ntell the program which\nsituation it is in"),
+        2: (0.79, 0.76, "2  Choose a price",
+            "Usually the best price it knows\nfor this situation, sometimes\na random one, to explore"),
+        3: (0.79, 0.22, "3  Earn a profit",
+            "Customers choose between\nthe two firms, and each\nfirm makes its profit"),
+        4: (0.21, 0.22, "4  Update its table",
+            "The score for this situation and\nprice moves a little toward the\nprofit plus what it expects later"),
+    }
+    for step, (x, y, head, body) in boxes.items():
+        ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.008,rounding_size=0.02",
+                                    fc="white", ec=S.FIRM_A, lw=1.2, zorder=2))
+        ax.text(x - w / 2 + 0.02, y + h / 2 - 0.035, head, ha="left", va="top", fontsize=9.5,
+                fontweight="bold", color=S.INK, zorder=3)
+        ax.text(x - w / 2 + 0.02, y + h / 2 - 0.105, body, ha="left", va="top", fontsize=NOTE,
+                color=S.MUTED, linespacing=1.3, zorder=3)
+    # the ceiling's only role: it takes prices away from step 2
+    ax.text(0.79 - w / 2, 0.76 + h / 2 + 0.03, "A price ceiling removes every price\nabove it from this choice",
+            ha="left", va="bottom", fontsize=SMALL, color=S.CEIL, linespacing=1.2)
+    # arrows round the loop, clockwise
+    gap = 0.015
+    arrows = [((0.21 + w / 2 + gap, 0.76), (0.79 - w / 2 - gap, 0.76)),
+              ((0.79, 0.76 - h / 2 - gap), (0.79, 0.22 + h / 2 + gap)),
+              ((0.79 - w / 2 - gap, 0.22), (0.21 + w / 2 + gap, 0.22)),
+              ((0.21, 0.22 + h / 2 + gap), (0.21, 0.76 - h / 2 - gap))]
+    for start, end in arrows:
+        ax.add_patch(FancyArrowPatch(start, end, arrowstyle="-|>", mutation_scale=14, lw=1.4,
+                                     color=S.MUTED, zorder=1))
+    rounds = cfg["convergence"]["stable_rounds"]
+    ax.text(0.5, 0.49, "Repeated every round, by both\nprograms at the same time, until\n"
+            f"no best price changes for {rounds:,} rounds",
+            ha="center", va="center", fontsize=NOTE, color=S.INK, linespacing=1.35)
+    S.frame(fig, title, subtitle, source, sample, top=0.86)
+    return fig
